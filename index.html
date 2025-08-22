@@ -1,0 +1,3814 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق الألعاب المتنوعة</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4a89dc;
+            --secondary-color: #5d9cec;
+            --accent-color: #f6bb42;
+            --text-color: #333;
+            --light-bg: #f5f7fa;
+            --card-bg: #fff;
+            --border-color: #ddd;
+            --shadow: 0 2px 8px rgba(0,0,0,0.08);
+            --page-bg: #f5f5f5;
+        }
+
+        .dark-mode {
+            --primary-color: #6ba4ff;
+            --secondary-color: #7eb1ff;
+            --accent-color: #ffce5c;
+            --text-color: #e0e0e0;
+            --light-bg: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --border-color: #444;
+            --shadow: 0 2px 8px rgba(0,0,0,0.4);
+            --page-bg: #121212;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+        
+        body {
+            background-color: var(--page-bg);
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 15px;
+            background-color: var(--card-bg);
+            min-height: 100vh;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            padding-bottom: 70px;
+            position: relative;
+        }
+        
+        /* شاشة التحميل */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #6ba4ff, #4a89dc);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            color: white;
+        }
+        
+        .logo-animation {
+            font-size: 3.5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .faces-animation {
+            font-size: 2.5rem;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .loading-bar {
+            width: 200px;
+            height: 6px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 3px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+        
+        .loading-progress {
+            height: 100%;
+            background: white;
+            width: 0%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+        
+        /* رأس الصفحة */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+            position: sticky;
+            top: 0;
+            background-color: var(--card-bg);
+            z-index: 100;
+        }
+        
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--primary-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo i {
+            margin-left: 5px;
+        }
+        
+        .user-actions a {
+            margin-left: 15px;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 18px;
+            position: relative;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #e9573f;
+            color: white;
+            border-radius: 50%;
+            width: 15px;
+            height: 15px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* قسم البحث */
+        .search-bar {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .search-bar input {
+            width: 100%;
+            padding: 12px 45px 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 25px;
+            font-size: 16px;
+            background-color: var(--light-bg);
+            transition: all 0.3s;
+            color: var(--text-color);
+        }
+        
+        .search-bar input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(74, 137, 220, 0.2);
+        }
+        
+        .search-bar button {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 18px;
+            cursor: pointer;
+        }
+        
+        /* الأقسام الرئيسية */
+        .section-title {
+            margin: 20px 0 15px;
+            font-size: 18px;
+            color: var(--text-color);
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .view-all {
+            font-size: 14px;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        
+        /* الألعاب المميزة */
+        .featured-games {
+            display: flex;
+            overflow-x: auto;
+            gap: 15px;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            scrollbar-width: thin;
+        }
+        
+        .featured-games::-webkit-scrollbar {
+            height: 5px;
+        }
+        
+        .featured-games::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 10px;
+        }
+        
+        .featured-game {
+            flex: 0 0 auto;
+            width: 200px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: transform 0.3s;
+            position: relative;
+        }
+        
+        .featured-game:hover {
+            transform: translateY(-5px);
+        }
+        
+        .game-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background-color: var(--accent-color);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .featured-game img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+        }
+        
+        .game-info {
+            padding: 10px;
+            background-color: var(--card-bg);
+        }
+        
+        .game-info h3 {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        
+        .game-info p {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .game-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            color: #888;
+            font-size: 12px;
+        }
+        
+        /* فئات الألعاب */
+        .game-categories {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .category {
+            background-color: var(--light-bg);
+            border-radius: 10px;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+        
+        .category:hover {
+            transform: translateY(-3px);
+            background-color: #e9ecef;
+        }
+        
+        .category i {
+            font-size: 24px;
+            margin-bottom: 8px;
+            color: var(--primary-color);
+        }
+        
+        .category span {
+            display: block;
+            font-size: 14px;
+        }
+        
+        /* الألعاب الموصى بها */
+        .recommended-games {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .game-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+        }
+        
+        .game-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .game-card img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+        }
+        
+        .game-details {
+            padding: 10px;
+        }
+        
+        .game-details h3 {
+            font-size: 15px;
+            margin-bottom: 5px;
+        }
+        
+        .game-details p {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .play-btn {
+            display: block;
+            background-color: var(--primary-color);
+            color: white;
+            text-align: center;
+            padding: 8px 0;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            border: none;
+            width: 100%;
+        }
+        
+        .play-btn:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        /* القائمة السفلية */
+        footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            padding: 10px 0;
+            max-width: 480px;
+            margin: 0 auto;
+            z-index: 1000;
+            width: 100%;
+        }
+        
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-color);
+            font-size: 12px;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 8px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        .nav-item.active, .nav-item:hover {
+            color: var(--primary-color);
+            background-color: rgba(74, 137, 220, 0.1);
+        }
+        
+        .nav-item i {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+        
+        /* صفحات التطبيق */
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* صفحة الألعاب */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        /* صفحة المسابقات */
+        .tournament-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        .tournament-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .tournament-info {
+            display: flex;
+            justify-content: space-between;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        
+        .participants {
+            display: flex;
+            margin-bottom: 15px;
+        }
+        
+        .participant {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: -10px;
+            border: 2px solid var(--card-bg);
+            font-size: 12px;
+        }
+        
+        /* صفحة الملف الشخصي */
+        .profile-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 20px;
+        }
+        
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 40px;
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+        
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .profile-actions {
+            margin-top: 20px;
+        }
+        
+        .action-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            text-align: center;
+            background-color: var(--light-bg);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            color: var(--text-color);
+        }
+        
+        .action-btn:hover {
+            background-color: #e6e9ed;
+        }
+        
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            background-color: var(--light-bg);
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .theme-toggle span {
+            font-size: 16px;
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--primary-color);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        /* تأثيرات للهواتف */
+        @media (max-width: 360px) {
+            .game-categories {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .recommended-games, .games-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* الألعاب تعمل في وضع ملء الشاشة */
+        .game-fullscreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--page-bg);
+            z-index: 1000;
+            overflow: auto;
+            padding: 20px;
+        }
+        
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .back-button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        /* صفحة تعديل الملف الشخصي */
+        .edit-profile-form {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            background: var(--light-bg);
+            color: var(--text-color);
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .save-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            flex: 1;
+        }
+        
+        .cancel-btn {
+            background: #ccc;
+            color: #333;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            flex: 1;
+        }
+        
+        .avatar-upload {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .avatar-preview {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            margin-bottom: 10px;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 40px;
+        }
+        
+        .upload-btn {
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        /* صفحة تسجيل الدخول */
+        .login-container {
+            max-width: 400px;
+            margin: 50px auto;
+            padding: 20px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .login-options {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .login-option {
+            padding: 10px 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .login-option.active {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .social-login {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .social-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+        
+        .facebook { background: #3b5998; }
+        .google { background: #db4437; }
+        .twitter { background: #1da1f2; }
+        
+        /* نافذة الاشعارات */
+        .notifications-panel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+            padding: 20px;
+            display: none;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .notifications-panel h3 {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+        }
+        
+        .notification-item {
+            padding: 10px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+        }
+        
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+        
+        .notification-item.unread {
+            background-color: rgba(74, 137, 220, 0.1);
+        }
+        
+        .close-notifications {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            color: var(--text-color);
+        }
+        
+        /* رسائل التنبيه */
+        .alert-message {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--card-bg);
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            z-index: 1100;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideDown 0.3s ease;
+        }
+        
+        @keyframes slideDown {
+            from { top: -100px; }
+            to { top: 20px; }
+        }
+        
+        .alert-message button {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        
+        /* تأثيرات للوجهات المتغيرة */
+        @keyframes changeFace {
+            0% { opacity: 0; transform: scale(0.8); }
+            20% { opacity: 1; transform: scale(1.1); }
+            40% { opacity: 1; transform: scale(1); }
+            80% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.8); }
+        }
+        
+        .face {
+            animation: changeFace 2s infinite;
+            position: absolute;
+        }
+        
+        .face:nth-child(1) { animation-delay: 0s; }
+        .face:nth-child(2) { animation-delay: 0.4s; }
+        .face:nth-child(3) { animation-delay: 0.8s; }
+        .face:nth-child(4) { animation-delay: 1.2s; }
+        .face:nth-child(5) { animation-delay: 1.6s; }
+    </style>
+</head>
+<body>
+    <!-- شاشة التحميل -->
+    <div id="splash-screen">
+        <div class="logo-animation">𝗟𝗼𝗽𝘇𝘆</div>
+        <div class="faces-animation">
+            <span class="face">😂</span>
+            <span class="face">🎮</span>
+            <span class="face">👌</span>
+            <span class="face">😎</span>
+            <span class="face">🤩</span>
+        </div>
+        <div class="loading-bar">
+            <div class="loading-progress" id="loading-progress"></div>
+        </div>
+    </div>
+
+    <!-- نافذة الاشعارات -->
+    <div class="notifications-panel" id="notifications-panel">
+        <button class="close-notifications" onclick="toggleNotifications()">
+            <i class="fas fa-times"></i>
+        </button>
+        <h3>الإشعارات</h3>
+        <div class="notification-item unread">
+            <p>تهانينا! لقد ربحت 10 نقاط جديدة.</p>
+            <small>منذ 5 دقائق</small>
+        </div>
+        <div class="notification-item">
+            <p>هناك تحد جديد في لعبة XO.</p>
+            <small>منذ ساعة</small>
+        </div>
+        <div class="notification-item">
+            <p>تمت إضافة لعبة جديدة إلى المكتبة.</p>
+            <small>منذ يوم</small>
+        </div>
+        <div class="notification-item">
+            <p>مسابقة جديدة تبدأ غداً، سجل الآن!</p>
+            <small>منذ يومين</small>
+        </div>
+    </div>
+
+    <!-- رسائل التنبيه -->
+    <div class="alert-message" id="login-alert" style="display: none;">
+        <i class="fas fa-info-circle"></i>
+        <span>يجب تسجيل الدخول للوصول إلى هذه الميزة</span>
+        <button onclick="hideAlert()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div class="container">
+        <!-- الصفحة الرئيسية -->
+        <div class="page active" id="home-page">
+            <header>
+                <div class="logo" onclick="showPage('home-page')">
+                    <i class="fas fa-gamepad"></i>
+                    <span>ألعابنا</span>
+                </div>
+                <div class="user-actions">
+                    <a href="#" id="notifications-btn" onclick="toggleNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </a>
+                    <a href="#" id="profile-btn" onclick="handleProfileClick()">
+                        <i class="fas fa-user"></i>
+                    </a>
+                </div>
+            </header>
+            
+            <div class="search-bar">
+                <input type="text" placeholder="ابحث عن لعبة..." id="search-input">
+                <button id="search-btn"><i class="fas fa-search"></i></button>
+            </div>
+            
+            <h2 class="section-title">
+                الألعاب المميزة
+                <a href="#" class="view-all">عرض الكل</a>
+            </h2>
+            <div class="featured-games">
+                <div class="featured-game" data-game="bara">
+                    <span class="game-badge">شائع</span>
+                    <img src="https://img.freepik.com/free-vector/guess-word-concept-illustration_114360-12166.jpg" alt="لعبة برا السالفة">
+                    <div class="game-info">
+                        <h3>برا السالفة</h3>
+                        <p>لعبة التخمين والتحدي</p>
+                        <div class="game-stats">
+                            <span><i class="fas fa-play-circle"></i> 25K</span>
+                            <span><i class="fas fa-star"></i> 4.9</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="featured-game" data-game="xo">
+                    <img src="https://img.freepik.com/free-vector/tic-tac-toe_1308-265.jpg" alt="X و O">
+                    <div class="game-info">
+                        <h3>X و O</h3>
+                        <p>لعبة الذكاء الشهيرة</p>
+                        <div class="game-stats">
+                            <span><i class="fas fa-play-circle"></i> 18K</span>
+                            <span><i class="fas fa-star"></i> 4.7</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="featured-game" data-game="uno">
+                    <span class="game-badge">جديد</span>
+                    <img src="https://img.freepik.com/free-vector/playing-cards-background_52683-43506.jpg" alt="UNO">
+                    <div class="game-info">
+                        <h3>UNO</h3>
+                        <p>لعبة الورق الشهيرة</p>
+                        <div class="game-stats">
+                            <span><i class="fas fa-play-circle"></i> 15K</span>
+                            <span><i class="fas fa-star"></i> 4.9</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <h2 class="section-title">الفئات</h2>
+            <div class="game-categories">
+                <div class="category" data-category="ألغاز">
+                    <i class="fas fa-puzzle-piece"></i>
+                    <span>ألغاز</span>
+                </div>
+                <div class="category" data-category="رياضة">
+                    <i class="fas fa-running"></i>
+                    <span>رياضة</span>
+                </div>
+                <div class="category" data-category="إستراتيجية">
+                    <i class="fas fa-chess"></i>
+                    <span>إستراتيجية</span>
+                </div>
+                <div class="category" data-category="سباقات">
+                    <i class="fas fa-car"></i>
+                    <span>سباقات</span>
+                </div>
+                <div class="category" data-category="مغامرات">
+                    <i class="fas fa-gamepad"></i>
+                    <span>مغامرات</span>
+                </div>
+                <div class="category" data-category="تعليمية">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>تعليمية</span>
+                </div>
+            </div>
+            
+            <h2 class="section-title">
+                موصى بها لك
+                <a href="#" class="view-all">عرض الكل</a>
+            </h2>
+            <div class="recommended-games">
+                <div class="game-card" data-game="bara">
+                    <img src="https://img.freepik.com/free-vector/guess-word-concept-illustration_114360-12166.jpg" alt="برا السالفة">
+                    <div class="game-details">
+                        <h3>برا السالفة</h3>
+                        <p>اختبر مهاراتك في التخمين</p>
+                        <button class="play-btn">لعب</button>
+                    </div>
+                </div>
+                <div class="game-card" data-game="xo">
+                    <img src="https://img.freepik.com/free-vector/tic-tac-toe_1308-265.jpg" alt="X و O">
+                    <div class="game-details">
+                        <h3>X و O</h3>
+                        <p>تحدي ذكاء مع الأصدقاء</p>
+                        <button class="play-btn">لعب</button>
+                    </div>
+                </div>
+                <div class="game-card" data-game="uno">
+                    <img src="https://img.freepik.com/free-vector/playing-cards-background_52683-43506.jpg" alt="UNO">
+                    <div class="game-details">
+                        <h3>UNO</h3>
+                        <p>لعبة الورق الشهيرة للجميع</p>
+                        <button class="play-btn">لعب</button>
+                    </div>
+                </div>
+                <div class="game-card" data-game="memory">
+                    <img src="https://img.freepik.com/free-vector/memory-game-concept-illustration_114360-8502.jpg" alt="لعبة الذاكرة">
+                    <div class="game-details">
+                        <h3>لعبة الذاكرة</h3>
+                        <p>اختبر قوة ذاكرتك</p>
+                        <button class="play-btn">لعب</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- صفحة الألعاب -->
+        <div class="page" id="games-page">
+            <header>
+                <div class="logo">
+                    <i class="fas fa-gamepad"></i>
+                    <span>جميع الألعاب</span>
+                </div>
+                <div class="user-actions">
+                    <a href="#" id="notifications-btn" onclick="toggleNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </a>
+                    <a href="#" id="profile-btn" onclick="handleProfileClick()">
+                        <i class="fas fa-user"></i>
+                    </a>
+                </div>
+            </header>
+            
+            <div class="search-bar">
+                <input type="text" placeholder="ابحث عن لعبة..." id="search-input-games">
+                <button id="search-btn-games"><i class="fas fa-search"></i></button>
+            </div>
+            
+            <h2 class="section-title">جميع الألعاب</h2>
+            
+            <div class="games-grid">
+                <div class="game-card" data-game="bara">
+                    <img src="https://img.freepik.com/free-vector/guess-word-concept-illustration_114360-12166.jpg" alt="برا السالفة">
+                    <div class="game-details">
+                        <h3>برا السالفة</h3>
+                        <p>لعبة التخمين والتحدي</p>
+                        <button class="play-btn">لعب</button>
+                    </div>
+                </div>
+                <div class="game-card" data-game="xo">
+                    <img src="https://img.freepik.com/free-vector/tic-tac-toe_1308-265.jpg" alt="X و O">
+                    <div class="game-details">
+                        <h3>X و O</h3>
+                        <p>لعبة الذكاء الشهيرة</p>
+                        <button class="play-btn">لعب</button>
+                    </div>
+                </div>
+                <div class="game-card" data-game="uno">
+                    <img src="https://img.freepik.com/free-vector/playing-cards-background_52683-43506.jpg" alt="UNO">
+                    <div class="game-details">
+                        <h3>UNO</h3>
+                        <p>لعبة الورق الشهيرة</p>
+                        <button class="play-btn">لعب</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- صفحة المسابقات -->
+        <div class="page" id="tournaments-page">
+            <header>
+                <div class="logo">
+                    <i class="fas fa-trophy"></i>
+                    <span>المسابقات</span>
+                </div>
+                <div class="user-actions">
+                    <a href="#" id="notifications-btn" onclick="toggleNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">1</span>
+                    </a>
+                    <a href="#" id="profile-btn" onclick="handleProfileClick()">
+                        <i class="fas fa-user"></i>
+                    </a>
+                </div>
+            </header>
+            
+            <h2 class="section-title">المسابقات النشطة</h2>
+            
+            <div class="tournament-card">
+                <h3>كأس التحدي الأسبوعي</h3>
+                <div class="tournament-info">
+                    <span>الجائزة: 500 نقطة</span>
+                    <span>ينتهي في: 3 أيام</span>
+                </div>
+                <div class="participants">
+                    <div class="participant">+20</div>
+                    <div class="participant">+19</div>
+                    <div class="participant">+18</div>
+                </div>
+                <button class="play-btn" onclick="checkLogin('joinTournament')">انضم الآن</button>
+            </div>
+            
+            <div class="tournament-card">
+                <h3>بطولة الذاكرة</h3>
+                <div class="tournament-info">
+                    <span>الجائزة: 300 نقطة</span>
+                    <span>ينتهي في: يومين</span>
+                </div>
+                <div class="participants">
+                    <div class="participant">+15</div>
+                    <div class="participant">+14</div>
+                    <div class="participant">+13</div>
+                </div>
+                <button class="play-btn" onclick="checkLogin('joinTournament')">انضم الآن</button>
+            </div>
+            
+            <h2 class="section-title">المسابقات القادمة</h2>
+            
+            <div class="tournament-card">
+                <h3>كأس الرياضيات</h3>
+                <div class="tournament-info">
+                    <span>الجائزة: 400 نقطة</span>
+                    <span>يبدأ بعد: 5 أيام</span>
+                </div>
+                <button class="play-btn" style="background-color: #888;" onclick="checkLogin('joinTournament')">التسجيل قريبا</button>
+            </div>
+        </div>
+        
+        <!-- صفحة الملف الشخصي -->
+        <div class="page" id="profile-page">
+            <header>
+                <div class="logo">
+                    <i class="fas fa-user"></i>
+                    <span>حسابي</span>
+                </div>
+                <div class="user-actions">
+                    <a href="#" id="notifications-btn" onclick="toggleNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </a>
+                </div>
+            </header>
+            
+            <div id="profile-content">
+                <!-- محتوى الملف الشخصي سيتم تحميله ديناميكيًا -->
+            </div>
+        </div>
+
+        <!-- صفحة تسجيل الدخول -->
+        <div class="page" id="login-page">
+            <header>
+                <div class="logo" onclick="showPage('home-page')">
+                    <i class="fas fa-arrow-right"></i>
+                    <span>تسجيل الدخول</span>
+                </div>
+            </header>
+            
+            <div class="login-container">
+                <div class="login-header">
+                    <h2>مرحباً بعودتك!</h2>
+                    <p>سجل الدخول للاستمرار</p>
+                </div>
+                
+                <div class="login-options">
+                    <div class="login-option active" id="login-tab">تسجيل الدخول</div>
+                    <div class="login-option" id="register-tab">إنشاء حساب</div>
+                </div>
+                
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-email">البريد الإلكتروني</label>
+                        <input type="email" id="login-email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="login-password">كلمة المرور</label>
+                        <input type="password" id="login-password" required>
+                    </div>
+                    
+                    <button type="submit" class="save-btn">تسجيل الدخول</button>
+                </form>
+                
+                <div class="social-login">
+                    <div class="social-btn facebook"><i class="fab fa-facebook-f"></i></div>
+                    <div class="social-btn google"><i class="fab fa-google"></i></div>
+                    <div class="social-btn twitter"><i class="fab fa-twitter"></i></div>
+                </div>
+                
+                <p style="text-align: center; margin-top: 20px;">
+                    <a href="#" style="color: var(--primary-color);">نسيت كلمة المرور?</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- صفحة تعديل الملف الشخصي -->
+        <div class="page" id="edit-profile-page">
+            <header>
+                <div class="logo" onclick="showPage('profile-page')">
+                    <i class="fas fa-arrow-right"></i>
+                    <span>تعديل الملف الشخصي</span>
+                </div>
+            </header>
+            
+            <div class="avatar-upload">
+                <div class="avatar-preview" id="avatar-preview">
+                    <i class="fas fa-user" id="avatar-preview-icon"></i>
+                </div>
+                <input type="file" id="avatar-upload-input" accept="image/*" style="display: none;">
+                <button class="upload-btn" onclick="document.getElementById('avatar-upload-input').click()">تغيير الصورة</button>
+            </div>
+            
+            <div class="edit-profile-form">
+                <div class="form-group">
+                    <label for="username">اسم المستخدم</label>
+                    <input type="text" id="username" value="المستخدم">
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">البريد الإلكتروني</label>
+                    <input type="email" id="email" value="user@example.com">
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone">رقم الهاتف</label>
+                    <input type="tel" id="phone" value="+966 123 456 789">
+                </div>
+                
+                <div class="form-actions">
+                    <button class="cancel-btn" onclick="showPage('profile-page')">إلغاء</button>
+                    <button class="save-btn" onclick="saveProfile()">حفظ التغييرات</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- القائمة السفلية -->
+    <footer>
+        <div class="bottom-nav">
+            <a class="nav-item active" id="nav-home" onclick="showPage('home-page')">
+                <i class="fas fa-home"></i>
+                <span>الرئيسية</span>
+            </a>
+            <a class="nav-item" id="nav-games" onclick="showPage('games-page')">
+                <i class="fas fa-gamepad"></i>
+                <span>الألعاب</span>
+            </a>
+            <a class="nav-item" id="nav-tournaments" onclick="showPage('tournaments-page')">
+                <i class="fas fa-trophy"></i>
+                <span>المسابقات</span>
+            </a>
+            <a class="nav-item" id="nav-profile" onclick="handleProfileClick()">
+                <i class="fas fa-user"></i>
+                <span>حسابي</span>
+            </a>
+        </div>
+    </footer>
+
+    <!-- الألعاب تعمل في وضع ملء الشاشة -->
+    <div id="game-container" class="game-fullscreen" style="display: none;">
+        <div class="game-header">
+            <h2 id="game-title">اسم اللعبة</h2>
+            <button class="back-button" onclick="hideGame()">
+                <i class="fas fa-arrow-right"></i> رجوع
+            </button>
+        </div>
+        <div id="game-content"></div>
+    </div>
+
+    <script>
+        // حالة المستخدم
+        let userLoggedIn = false;
+        let currentUser = null;
+        let isAdmin = false;
+
+        // تهيئة التطبيق
+        function initApp() {
+            // محاكاة شاشة التحميل
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += 5;
+                document.getElementById('loading-progress').style.width = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(progressInterval);
+                    setTimeout(() => {
+                        document.getElementById('splash-screen').style.display = 'none';
+                        document.querySelector('.container').style.display = 'block';
+                        document.querySelector('footer').style.display = 'block';
+                    }, 500);
+                }
+            }, 100);
+            
+            // التحقق من حالة تسجيل الدخول
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                userLoggedIn = true;
+                currentUser = JSON.parse(savedUser);
+                
+                // التحقق إذا كان المستخدم مسؤولاً
+                if (currentUser.email === "almutasim-admen@gmail.com") {
+                    isAdmin = true;
+                    currentUser.isAdmin = true;
+                }
+                
+                updateUIForLogin();
+            }
+            
+            // إعداد مستمعي الأحداث
+            setupEventListeners();
+            
+            // تحميل الصفحة الأولى
+            showPage('home-page');
+        }
+
+        // إعداد مستمعي الأحداث
+        function setupEventListeners() {
+            // النقر على الألعاب
+            document.querySelectorAll('.featured-game, .play-btn').forEach(element => {
+                element.addEventListener('click', function() {
+                    const gameType = this.getAttribute('data-game') || 
+                                   this.closest('[data-game]').getAttribute('data-game');
+                    showGame(gameType);
+                });
+            });
+            
+            // النقر على خيارات تسجيل الدخول
+            document.getElementById('login-tab').addEventListener('click', function() {
+                document.getElementById('login-tab').classList.add('active');
+                document.getElementById('register-tab').classList.remove('active');
+            });
+            
+            document.getElementById('register-tab').addEventListener('click', function() {
+                document.getElementById('register-tab').classList.add('active');
+                document.getElementById('login-tab').classList.remove('active');
+            });
+            
+            // تقديم نموذج تسجيل الدخول
+            document.getElementById('login-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                loginUser();
+            });
+            
+            // تحميل الصورة عند اختيارها
+            document.getElementById('avatar-upload-input').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('avatar-preview').style.backgroundImage = `url(${e.target.result})`;
+                        document.getElementById('avatar-preview-icon').style.display = 'none';
+                    }
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        // وظائف التبديل بين الصفحات
+        function showPage(pageId) {
+            // إخفاء جميع الصفحات
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // إظهار الصفحة المطلوبة
+            document.getElementById(pageId).classList.add('active');
+            
+            // تحديث القائمة السفلية
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            if (pageId === 'home-page') document.getElementById('nav-home').classList.add('active');
+            if (pageId === 'games-page') document.getElementById('nav-games').classList.add('active');
+            if (pageId === 'tournaments-page') document.getElementById('nav-tournaments').classList.add('active');
+            if (pageId === 'profile-page' || pageId === 'login-page') {
+                document.getElementById('nav-profile').classList.add('active');
+            }
+            
+            // إذا كانت صفحة الملف الشخصي، تحميل المحتوى المناسب
+            if (pageId === 'profile-page') {
+                loadProfileContent();
+            }
+        }
+
+        // تحميل محتوى الملف الشخصي بناءً على حالة تسجيل الدخول
+        function loadProfileContent() {
+            const profileContent = document.getElementById('profile-content');
+            
+            if (userLoggedIn) {
+                let adminSection = '';
+                if (isAdmin) {
+                    adminSection = `
+                        <div class="tournament-card" style="border-left-color: #e74c3c;">
+                            <h3 style="color: #e74c3c;">لوحة المسؤول</h3>
+                            <div class="profile-actions">
+                                <button class="action-btn" style="background-color: #e74c3c;">إدارة المستخدمين</button>
+                                <button class="action-btn" style="background-color: #e74c3c;">إدارة الألعاب</button>
+                                <button class="action-btn" style="background-color: #e74c3c;">إحصائيات التطبيق</button>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                profileContent.innerHTML = `
+                    <div class="profile-header">
+                        <div class="profile-avatar" id="profile-avatar">
+                            <i class="fas fa-user" id="avatar-icon"></i>
+                        </div>
+                        <h2 id="profile-name">${currentUser.username}</h2>
+                        <p>مستوى: ${currentUser.level}</p>
+                        ${isAdmin ? '<p style="color: #e74c3c; font-weight: bold;">مسؤول النظام</p>' : ''}
+                    </div>
+                    
+                    <div class="profile-stats">
+                        <div class="stat-card">
+                            <div class="stat-value">${currentUser.points}</div>
+                            <div class="stat-label">النقاط</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${currentUser.gamesPlayed}</div>
+                            <div class="stat-label">الألعاب</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${currentUser.tournaments}</div>
+                            <div class="stat-label">المسابقات</div>
+                        </div>
+                    </div>
+                    
+                    <h2 class="section-title">إنجازاتي</h2>
+                    
+                    <div class="tournament-card">
+                        <h3>بطل الذاكرة</h3>
+                        <p>فزت ببطولة الذاكرة الأسبوعية</p>
+                        <div class="tournament-info">
+                            <span>تم التحقيق: 2023-10-15</span>
+                        </div>
+                    </div>
+                    
+                    <div class="tournament-card">
+                        <h3>خبير الرياضيات</h3>
+                        <p>حللت أكثر من 100 مسألة رياضية</p>
+                        <div class="tournament-info">
+                            <span>تم التحقيق: 2023-10-10</span>
+                        </div>
+                    </div>
+                    
+                    ${adminSection}
+                    
+                    <div class="theme-toggle">
+                        <span>الوضع الداكن</span>
+                        <label class="switch">
+                            <input type="checkbox" id="dark-mode-toggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="profile-actions">
+                        <button class="action-btn" onclick="showPage('edit-profile-page')">تعديل الملف الشخصي</button>
+                        <button class="action-btn">الإعدادات</button>
+                        <button class="action-btn" onclick="logout()">تسجيل الخروج</button>
+                    </div>
+                `;
+                
+                // إعداد الوضع الداكن
+                setupDarkMode();
+            } else {
+                profileContent.innerHTML = `
+                    <div style="text-align: center; padding: 40px 20px;">
+                        <i class="fas fa-user-circle" style="font-size: 60px; color: var(--primary-color); margin-bottom: 20px;"></i>
+                        <h2>مرحباً!</h2>
+                        <p>سجل الدخول للوصول إلى الملف الشخصي والميزات المتقدمة</p>
+                        <button class="play-btn" style="margin-top: 20px;" onclick="showPage('login-page')">تسجيل الدخول</button>
+                        <p style="margin-top: 15px;">
+                            <a href="#" style="color: var(--primary-color);" onclick="continueAsGuest()">متابعة كزائر</a>
+                        </p>
+                    </div>
+                `;
+            }
+        }
+
+        // التعامل مع النقر على زر الملف الشخصي
+        function handleProfileClick() {
+            if (userLoggedIn) {
+                showPage('profile-page');
+            } else {
+                showPage('login-page');
+            }
+        }
+
+        // تسجيل الدخول
+        function loginUser() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            // التحقق من بيانات المسؤول
+            if (email === "almutasim-admen@gmail.com" && password === "almutasimadmen") {
+                userLoggedIn = true;
+                isAdmin = true;
+                currentUser = {
+                    username: "المسؤول",
+                    email: email,
+                    points: 9999,
+                    gamesPlayed: 999,
+                    tournaments: 99,
+                    level: "مسؤول",
+                    isAdmin: true
+                };
+            } 
+            // محاكاة عملية تسجيل الدخول للمستخدمين العاديين
+            else if (email && password) {
+                userLoggedIn = true;
+                isAdmin = false;
+                currentUser = {
+                    username: "المستخدم",
+                    email: email,
+                    points: 1250,
+                    gamesPlayed: 48,
+                    tournaments: 5,
+                    level: "متقدم",
+                    isAdmin: false
+                };
+            } else {
+                showAlert("يرجى إدخال بيانات صحيحة");
+                return;
+            }
+            
+            // حفظ بيانات المستخدم
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            
+            // تحديث واجهة المستخدم
+            updateUIForLogin();
+            
+            // العودة للصفحة الرئيسية
+            showPage('home-page');
+            
+            // إظهار رسالة ترحيب
+            showAlert(`مرحباً بعودتك، ${currentUser.username}!`);
+        }
+
+        // تسجيل الخروج
+        function logout() {
+            userLoggedIn = false;
+            isAdmin = false;
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            updateUIForLogout();
+            showPage('home-page');
+            showAlert("تم تسجيل الخروج بنجاح");
+        }
+
+        // متابعة كزائر
+        function continueAsGuest() {
+            showPage('home-page');
+            showAlert("أنت الآن تتصفح كزائر");
+        }
+
+        // تحديث واجهة المستخدم بعد تسجيل الدخول
+        function updateUIForLogin() {
+            // تحديث زر الملف الشخصي
+            document.getElementById('profile-btn').innerHTML = '<i class="fas fa-user"></i>';
+            
+            // تحديث المحتوى إذا كانت صفحة الملف الشخصي مفتوحة
+            if (document.getElementById('profile-page').classList.contains('active')) {
+                loadProfileContent();
+            }
+        }
+
+        // تحديث واجهة المستخدم بعد تسجيل الخروج
+        function updateUIForLogout() {
+            // تحديث زر الملف الشخصي
+            document.getElementById('profile-btn').innerHTML = '<i class="fas fa-user"></i>';
+            
+            // تحديث المحتوى إذا كانت صفحة الملف الشخصي مفتوحة
+            if (document.getElementById('profile-page').classList.contains('active')) {
+                loadProfileContent();
+            }
+        }
+
+        // التحقق من تسجيل الدخول قبل تنفيذ action
+        function checkLogin(action) {
+            if (!userLoggedIn) {
+                showLoginAlert();
+                return false;
+            }
+            
+            // إذا كان المستخدم مسجلاً، تنفيذ الإجراء المطلوب
+            if (action === 'joinTournament') {
+                showAlert("تم انضمامك إلى المسابقة بنجاح!");
+            }
+            
+            return true;
+        }
+
+        // إظهار/إخفاء الإشعارات
+        function toggleNotifications() {
+            const panel = document.getElementById('notifications-panel');
+            if (panel.style.display === 'block') {
+                panel.style.display = 'none';
+            } else {
+                panel.style.display = 'block';
+            }
+        }
+
+        // إظهار تنبيه تسجيل الدخول
+        function showLoginAlert() {
+            document.getElementById('login-alert').style.display = 'flex';
+        }
+
+        // إخفاء التنبيه
+        function hideAlert() {
+            document.getElementById('login-alert').style.display = 'none';
+        }
+
+        // إظهار رسالة عامة
+        function showAlert(message) {
+            // إنشاء عنصر رسالة مؤقت
+            const alert = document.createElement('div');
+            alert.className = 'alert-message';
+            alert.innerHTML = `
+                <i class="fas fa-info-circle"></i>
+                <span>${message}</span>
+                <button onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
+            `;
+            document.body.appendChild(alert);
+            
+            // إزالة الرسالة بعد 3 ثوان
+            setTimeout(() => {
+                if (alert.parentElement) {
+                    alert.remove();
+                }
+            }, 3000);
+        }
+
+        // إعداد الوضع الداكن
+        function setupDarkMode() {
+            const darkModeToggle = document.getElementById('dark-mode-toggle');
+            const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)');
+            
+            // التحقق من الإعدادات المحفوظة
+            const currentTheme = localStorage.getItem('theme');
+            if (currentTheme === 'dark') {
+                document.body.classList.add('dark-mode');
+                if (darkModeToggle) darkModeToggle.checked = true;
+            } else if (currentTheme === 'light') {
+                document.body.classList.remove('dark-mode');
+                if (darkModeToggle) darkModeToggle.checked = false;
+            } else if (prefersDarkScheme.matches) {
+                document.body.classList.add('dark-mode');
+                if (darkModeToggle) darkModeToggle.checked = true;
+            }
+            
+            // تبديل الوضع الداكن
+            if (darkModeToggle) {
+                darkModeToggle.addEventListener('change', function() {
+                    if (this.checked) {
+                        document.body.classList.add('dark-mode');
+                        localStorage.setItem('theme', 'dark');
+                    } else {
+                        document.body.classList.remove('dark-mode');
+                        localStorage.setItem('theme', 'light');
+                    }
+                });
+            }
+        }
+
+        // عرض لعبة محددة
+        function showGame(gameType) {
+            const gameContainer = document.getElementById('game-container');
+            const gameTitle = document.getElementById('game-title');
+            const gameContent = document.getElementById('game-content');
+            
+            // إخفاء المحتوى الرئيسي
+            document.querySelector('.container').style.display = 'none';
+            document.querySelector('footer').style.display = 'none';
+            
+            // إظهار حاوية اللعبة
+            gameContainer.style.display = 'block';
+            
+            // تحميل المحتوى المناسب للعبة
+            if (gameType === 'bara') {
+                gameTitle.textContent = 'برا السالفة';
+                gameContent.innerHTML = `
+                    <div style="text-align: center; padding: 20px;">
+                        <h2>برا السالفة</h2>
+                        <p>لعبة التخمين والتحدي الاجتماعية</p>
+                        <div style="margin: 20px 0;">
+                            <button class="play-btn" style="width: 200px;" onclick="startBara()">بدء اللعبة</button>
+                        </div>
+                    </div>
+                `;
+            } else if (gameType === 'xo') {
+                gameTitle.textContent = 'X و O';
+                gameContent.innerHTML = `
+                    <div style="text-align: center; padding: 20px;">
+                        <h2>X و O</h2>
+                        <p>لعبة الذكاء الشهيرة</p>
+                        <div style="margin: 20px 0;">
+                            <button class="play-btn" style="width: 200px;" onclick="startXO()">بدء اللعبة</button>
+                        </div>
+                    </div>
+                `;
+            } else if (gameType === 'uno') {
+                gameTitle.textContent = 'UNO';
+                gameContent.innerHTML = `
+                    <div style="text-align: center; padding: 20px;">
+                        <h2>UNO</h2>
+                        <p>لعبة الورق الشهيرة</p>
+                        <div style="margin: 20px 0;">
+                            <button class="play-btn" style="width: 200px;" onclick="startUNO()">بدء اللعبة</button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+        
+        // إخفاء اللعبة والعودة للتطبيق
+        function hideGame() {
+            document.getElementById('game-container').style.display = 'none';
+            document.querySelector('.container').style.display = 'block';
+            document.querySelector('footer').style.display = 'block';
+        }
+        
+        // بدء الألعاب
+        function startBara() {
+            // هنا سيتم تحميل لعبة برا السالفة الكاملة
+            const gameContent = document.getElementById('game-content');
+            gameContent.innerHTML = `
+                <div style="width: 100%; height: 80vh; border: none; border-radius: 10px; overflow: hidden;">
+                    <iframe src="about:blank" id="bara-game-frame" style="width: 100%; height: 100%; border: none;"></iframe>
+                </div>
+            `;
+            
+            // إنشاء محتوى لعبة برا السالفة داخل الإطار
+            const iframe = document.getElementById('bara-game-frame');
+            const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+            
+            iframeDoc.open();
+            iframeDoc.write(`
+                <!DOCTYPE html>
+                <html lang="ar">
+                <head>
+                  <meta charset="UTF-8">
+                  <title>لعبة برا السالفة - اختيار الشيء</title>
+                  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
+                  <style>
+                    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700&display=swap');
+                    body {
+                      font-family: 'Cairo', sans-serif;
+                      margin: 0;
+                      padding: 0;
+                      background: linear-gradient(135deg, #74ABE2, #5563DE);
+                      color: #333;
+                      direction: rtl;
+                    }
+                    h1 {
+                      margin-bottom: 10px;
+                    }
+                    p {
+                      margin: 10px 0;
+                    }
+                    
+                    .screen {
+                      display: none;
+                      padding: 20px;
+                      text-align: center;
+                      animation: fadeIn 0.5s ease-in-out;
+                    }
+                    .active {
+                      display: block;
+                    }
+                    form {
+                      margin-top: 20px;
+                    }
+                    label {
+                      font-size: 1.1em;
+                      display: block;
+                      margin: 10px 0 5px;
+                    }
+                    input, select, button {
+                      font-size: 1em;
+                      padding: 8px;
+                      margin: 5px;
+                      border-radius: 5px;
+                      border: 1px solid #ccc;
+                    }
+                    button {
+                      background-color: #5563DE;
+                      color: #fff;
+                      cursor: pointer;
+                      transition: background-color 0.3s ease;
+                    }
+                    button:hover {
+                      background-color: #3f4bb8;
+                    }
+                    
+                    #scoreboard {
+                      position: fixed;
+                      top: 10px;
+                      right: 10px;
+                      background: rgba(255, 255, 255, 0.9);
+                      padding: 10px 15px;
+                      border-radius: 8px;
+                      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+                      font-size: 0.9em;
+                      text-align: right;
+                      z-index: 200;
+                    }
+                    #back-to-category {
+                      background-color: #dc3545;
+                      border: none;
+                      padding: 5px 10px;
+                      border-radius: 5px;
+                      color: #fff;
+                      cursor: pointer;
+                      transition: background-color 0.3s ease;
+                      margin-bottom: 5px;
+                    }
+                    #back-to-category:hover {
+                      background-color: #c82333;
+                    }
+                    
+                    #animation-screen {
+                      position: fixed;
+                      top: 0;
+                      left: 0;
+                      width: 100%;
+                      height: 100%;
+                      background-color: rgba(0,0,0,0.85);
+                      color: #fff;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      font-size: 2em;
+                      z-index: 100;
+                    }
+                    
+                    @keyframes fadeIn {
+                      from { opacity: 0; }
+                      to { opacity: 1; }
+                    }
+                    
+                    .next-round-btn {
+                      margin-top: 20px;
+                      background-color: #28a745;
+                    }
+                    .next-round-btn:hover {
+                      background-color: #218838;
+                    }
+                    
+                    .box {
+                      background: #fff;
+                      margin: 0 auto;
+                      padding: 20px;
+                      border-radius: 10px;
+                      max-width: 500px;
+                      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+                    }
+                    
+                    .category-grid {
+                      display: flex;
+                      flex-wrap: wrap;
+                      justify-content: center;
+                      gap: 20px;
+                      margin-top: 20px;
+                    }
+                    .category-option {
+                      background: #fff;
+                      padding: 20px;
+                      border-radius: 10px;
+                      width: 120px;
+                      height: 120px;
+                      display: flex;
+                      flex-direction: column;
+                      align-items: center;
+                      justify-content: center;
+                      cursor: pointer;
+                      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+                      transition: transform 0.3s ease;
+                    }
+                    .category-option:hover {
+                      transform: scale(1.05);
+                    }
+                    .category-option i {
+                      font-size: 2.5em;
+                      margin-bottom: 10px;
+                      color: #5563DE;
+                    }
+                  </style>
+                </head>
+                <body>
+                  <div id="scoreboard">
+                    <button id="back-to-category">عودة إلى اختيار الفئة</button>
+                    <div id="score-content"></div>
+                  </div>
+                  
+                  <div id="category-screen" class="screen active">
+                    <div class="box">
+                      <h1>اختر فئة العنصر</h1>
+                      <div id="category-options" class="category-grid"></div>
+                    </div>
+                  </div>
+                  
+                  <div id="setup-screen" class="screen">
+                    <div class="box">
+                      <h1>إعداد اللعبة</h1>
+                      <form id="setup-form">
+                        <div>
+                          <label for="numPlayers">عدد اللاعبين (3-6):</label>
+                          <select id="numPlayers">
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                          </select>
+                        </div>
+                        <button type="submit">التالي</button>
+                      </form>
+                    </div>
+                  </div>
+                  
+                  <div id="names-screen" class="screen">
+                    <div class="box">
+                      <h1>أدخل أسماء اللاعبين</h1>
+                      <form id="names-form">
+                        <div id="names-container"></div>
+                        <button type="submit">بدء اللعبة</button>
+                      </form>
+                    </div>
+                  </div>
+                  
+                  <div id="role-screen" class="screen">
+                    <div class="box">
+                      <h1>عرض الدور</h1>
+                      <p id="role-player-name"></p>
+                      <p id="role-message">اضغط الزر لعرض الدور<br>(يرجى عدم النظر للاعبين الآخرين)</p>
+                      <button id="reveal-role-btn">عرض الدور</button>
+                      <button id="next-role-btn" style="display:none;">التالي</button>
+                    </div>
+                  </div>
+                  
+                  <div id="game-screen" class="screen">
+                    <div class="box">
+                      <h1>مرحلة الاستجواب</h1>
+                      <p id="turn-info"></p>
+                      <button id="next-turn-btn">تخطي / التالي</button>
+                      <button id="go-to-vote-btn">البدء في التصويت</button>
+                    </div>
+                  </div>
+                  
+                  <div id="vote-screen" class="screen">
+                    <div class="box">
+                      <h1>مرحلة التصويت</h1>
+                      <form id="vote-form">
+                        <div id="vote-options"></div>
+                        <button type="submit">تصويت</button>
+                      </form>
+                    </div>
+                  </div>
+                  
+                  <div id="result-screen" class="screen">
+                    <div class="box">
+                      <h1>النتيجة - الجولة <span id="round-number"></span></h1>
+                      <p id="result-message"></p>
+                      <button class="next-round-btn" id="next-round-btn">جولة جديدة</button>
+                      <button id="restart-btn" style="margin-top:10px;">إعادة ضبط اللعبة</button>
+                    </div>
+                  </div>
+                  
+                  <div id="animation-screen" class="screen" style="display:none;">
+                    <div id="animation-content">كشف الهوية...</div>
+                  </div>
+                  
+                  <script>
+                    let numPlayers, chosenItem, liarIndex;
+                    let currentTurn = 0;
+                    let players = [];
+                    let roleIndex = 0;
+                    let round = 1;
+                    let scoreboard = [];
+                    
+                    const categories = {
+                      "سيارات": ["تويوتا", "هوندا", "مرسيدس", "بي إم دبليو", "فورد", "شيفروليه", "نيسان", "لكزس", "أودي", "بورش", "لامبورغيني", "فيراري", "ميتسوبيشي", "سوبارو"],
+                      "حيوانات": ["أسد", "فيل", "نمر", "زرافة", "دب", "قرد", "نمس", "ثعلب", "ذئب", "فهد", "غزال", "أرنب", "جمل", "بطريق"],
+                      "أكلات عربية": ["كبسة", "منسف", "مقلوبة", "مسخن", "مجدرة", "فتة", "حمص", "تبولة", "فتوش", "شاورما", "مشاوي", "مندي", "مرق", "مطبقة"],
+                      "كورة": ["ليونيل ميسي", "كريستيانو رونالدو", "نيمار جونيور", "محمد صلاح", "كيليان مبابي", "أنطوان غريزمان", "لوكا مودريتش", "كيفين دي بروين", "سيرجيو أجويرو"],
+                      "فواكه": ["تفاح", "موز", "برتقال", "عنب", "كيوي", "أناناس", "مانجو", "فراولة", "بطيخ", "شمام", "رمان", "خوخ", "أفوكادو"],
+                      "شخصيات كرتون في سبيستون": ["مغامر", "سوبر بطل", "فهد", "أمجد", "راشد", "سلمان", "عمرو", "أيمن"],
+                      "ألعاب": ["شطرنج", "طاولة", "بلياردو", "كرة السلة", "كرة القدم", "تنس", "هوكي", "بوكيمون", "ماريو", "فيفا", "أساسنز كريد", "ماينكرافت"],
+                      "أنمي": ["ناروتو", "ون بيس", "دراجون بول", "هجوم العمالقة", "هايكيو", "بليتش", "المحقق كونان", "كود غياس", "ديث نوت", "فول ميتال اليس"]
+                    };
+                    
+                    const categoryIcons = {
+                      "سيارات": "fa-car",
+                      "حيوانات": "fa-paw",
+                      "أكلات عربية": "fa-utensils",
+                      "كورة": "fa-futbol",
+                      "فواكه": "fa-apple-alt",
+                      "شخصيات كرتون في سبيستون": "fa-tv",
+                      "ألعاب": "fa-gamepad",
+                      "أنمي": "fa-film"
+                    };
+                    
+                    function updateScoreboard() {
+                      let boardContent = document.getElementById("score-content");
+                      let html = '<strong>النتائج:</strong><br>';
+                      players.forEach((name, index) => {
+                        html += name + ': ' + (scoreboard[index] || 0) + ' نقطة<br>';
+                      });
+                      boardContent.innerHTML = html;
+                    }
+                    
+                    function switchScreen(fromId, toId) {
+                      document.getElementById(fromId).classList.remove("active");
+                      document.getElementById(toId).classList.add("active");
+                    }
+                    
+                    function generateCategoryOptions() {
+                      const container = document.getElementById("category-options");
+                      container.innerHTML = "";
+                      for (let cat in categories) {
+                        let div = document.createElement("div");
+                        div.classList.add("category-option");
+                        div.setAttribute("data-category", cat);
+                        let icon = document.createElement("i");
+                        icon.classList.add("fas", categoryIcons[cat]);
+                        div.appendChild(icon);
+                        let span = document.createElement("span");
+                        span.innerText = cat;
+                        div.appendChild(span);
+                        div.addEventListener("click", function() {
+                          let items = categories[cat];
+                          let randomIndex = Math.floor(Math.random() * items.length);
+                          chosenItem = items[randomIndex];
+                          console.log("الفئة:", cat, "العنصر المختار:", chosenItem);
+                          switchScreen("category-screen", "setup-screen");
+                        });
+                        container.appendChild(div);
+                      }
+                    }
+                    
+                    document.getElementById("setup-form").addEventListener("submit", function(e) {
+                      e.preventDefault();
+                      numPlayers = parseInt(document.getElementById("numPlayers").value);
+                      switchScreen("setup-screen", "names-screen");
+                      generateNameInputs();
+                    });
+                    
+                    function generateNameInputs() {
+                      const container = document.getElementById("names-container");
+                      container.innerHTML = "";
+                      for(let i = 0; i < numPlayers; i++){
+                        let div = document.createElement("div");
+                        let label = document.createElement("label");
+                        label.innerText = "اسم اللاعب " + (i + 1) + ":";
+                        let input = document.createElement("input");
+                        input.type = "text";
+                        input.required = true;
+                        input.id = "playerName" + i;
+                        div.appendChild(label);
+                        div.appendChild(input);
+                        container.appendChild(div);
+                      }
+                    }
+                    
+                    document.getElementById("names-form").addEventListener("submit", function(e) {
+                      e.preventDefault();
+                      players = [];
+                      scoreboard = [];
+                      for(let i = 0; i < numPlayers; i++){
+                        let name = document.getElementById("playerName" + i).value.trim();
+                        if(name === ""){
+                          alert("الرجاء إدخال جميع أسماء اللاعبين.");
+                          return;
+                        }
+                        players.push(name);
+                        scoreboard.push(0);
+                      }
+                      updateScoreboard();
+                      liarIndex = Math.floor(Math.random() * numPlayers);
+                      console.log("اللاعب الذي لا يعرف الشيء:", players[liarIndex]);
+                      switchScreen("names-screen", "role-screen");
+                      roleIndex = 0;
+                      updateRoleScreen();
+                    });
+                    
+                    document.getElementById("back-to-category").addEventListener("click", function() {
+                      location.reload();
+                    });
+                    
+                    function updateRoleScreen() {
+                      if(roleIndex >= players.length) {
+                        switchScreen("role-screen", "game-screen");
+                        currentTurn = 0;
+                        updateTurnInfo();
+                        return;
+                      }
+                      document.getElementById("role-player-name").innerText = "دور اللاعب: " + players[roleIndex];
+                      document.getElementById("role-message").innerHTML = "اضغط الزر لعرض الدور<br>(يرجى عدم النظر للاعبين الآخرين)";
+                      document.getElementById("reveal-role-btn").style.display = "inline-block";
+                      document.getElementById("next-role-btn").style.display = "none";
+                    }
+                    
+                    document.getElementById("reveal-role-btn").addEventListener("click", function() {
+                      let messageElem = document.getElementById("role-message");
+                      if(roleIndex === liarIndex) {
+                        messageElem.innerText = "حاول معرفت الشيء";
+                      } else {
+                        messageElem.innerText = "الشيء هو: " + chosenItem;
+                      }
+                      document.getElementById("reveal-role-btn").style.display = "none";
+                      document.getElementById("next-role-btn").style.display = "inline-block";
+                    });
+                    
+                    document.getElementById("next-role-btn").addEventListener("click", function() {
+                      roleIndex++;
+                      updateRoleScreen();
+                    });
+                    
+                    function updateTurnInfo() {
+                      let askerIndex = currentTurn % numPlayers;
+                      let targetIndex = (currentTurn + 1) % numPlayers;
+                      document.getElementById("turn-info").innerText = players[askerIndex] + " يسأل " + players[targetIndex] + ".";
+                    }
+                    
+                    document.getElementById("next-turn-btn").addEventListener("click", function() {
+                      currentTurn++;
+                      updateTurnInfo();
+                    });
+                    
+                    document.getElementById("go-to-vote-btn").addEventListener("click", function() {
+                      switchScreen("game-screen", "vote-screen");
+                      setupVoting();
+                    });
+                    
+                    function setupVoting() {
+                      let voteDiv = document.getElementById("vote-options");
+                      voteDiv.innerHTML = "";
+                      players.forEach((player, index) => {
+                        let label = document.createElement("label");
+                        let radio = document.createElement("input");
+                        radio.type = "radio";
+                        radio.name = "vote";
+                        radio.value = index;
+                        label.appendChild(radio);
+                        label.appendChild(document.createTextNode(" " + player));
+                        voteDiv.appendChild(label);
+                        voteDiv.appendChild(document.createElement("br"));
+                      });
+                    }
+                    
+                    document.getElementById("vote-form").addEventListener("submit", function(e) {
+                      e.preventDefault();
+                      let voteInput = document.querySelector('input[name="vote"]:checked');
+                      if(!voteInput) {
+                        alert("الرجاء اختيار لاعب للتصويت.");
+                        return;
+                      }
+                      let votedIndex = parseInt(voteInput.value);
+                      switchScreen("vote-screen", "result-screen");
+                      document.getElementById("round-number").innerText = round;
+                      let resultMsg = "";
+                      if(votedIndex === liarIndex) {
+                        resultMsg = "تهانينا! لقد كشفتم اللاعب " + players[liarIndex] + " الذي لا يعرف الشيء.";
+                        players.forEach((player, idx) => {
+                          if(idx !== liarIndex) scoreboard[idx]++;
+                        });
+                      } else {
+                        resultMsg = "خطأ! تم التصويت على " + players[votedIndex] + ". اللاعب الذي لا يعرف الشيء هو " + players[liarIndex] + ".";
+                        scoreboard[liarIndex]++;
+                      }
+                      document.getElementById("result-message").innerText = resultMsg;
+                      updateScoreboard();
+                      playAnimation();
+                    });
+                    
+                    document.getElementById("next-round-btn").addEventListener("click", function() {
+                      round++;
+                      liarIndex = Math.floor(Math.random() * numPlayers);
+                      console.log("الجولة " + round + " - اللاعب الذي لا يعرف الشيء:", players[liarIndex]);
+                      roleIndex = 0;
+                      switchScreen("result-screen", "role-screen");
+                      document.getElementById("reveal-role-btn").style.display = "inline-block";
+                      document.getElementById("next-role-btn").style.display = "none";
+                    });
+                    
+                    document.getElementById("restart-btn").addEventListener("click", function() {
+                      location.reload();
+                    });
+                    
+                    function playAnimation() {
+                      let animScreen = document.getElementById("animation-screen");
+                      let content = document.getElementById("animation-content");
+                      animScreen.style.display = "flex";
+                      content.innerText = "كشف الهوية";
+                      let dots = 0;
+                      let interval = setInterval(() => {
+                        dots = (dots + 1) % 4;
+                        content.innerText = "كشف الهوية" + ".".repeat(dots);
+                      }, 500);
+                      setTimeout(() => {
+                        clearInterval(interval);
+                        content.innerText = "اللاعب " + players[liarIndex] + " هو الذي لا يعرف الشيء!";
+                        setTimeout(() => {
+                          animScreen.style.display = "none";
+                        }, 3000);
+                      }, 3000);
+                    }
+                    
+                    generateCategoryOptions();
+                  <\/script>
+                </body>
+                </html>
+            `);
+            iframeDoc.close();
+        }
+        
+        function startXO() {
+            // هنا سيتم تحميل لعبة XO الكاملة
+            const gameContent = document.getElementById('game-content');
+            gameContent.innerHTML = `
+                <div style="width: 100%; height: 80vh; border: none; border-radius: 10px; overflow: hidden;">
+                    <iframe src="about:blank" id="xo-game-frame" style="width: 100%; height: 100%; border: none;"></iframe>
+                </div>
+            `;
+            
+            // إنشاء محتوى لعبة XO داخل الإطار
+            const iframe = document.getElementById('xo-game-frame');
+            const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+            
+            iframeDoc.open();
+            iframeDoc.write(`
+                <!DOCTYPE html>
+                <html lang="ar" dir="rtl">
+                <head>
+                  <meta charset="UTF-8">
+                  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                  <title>لعبة XO فقط</title>
+                  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+                  <style>
+                    :root {
+                      --primary: #2c3e50;
+                      --secondary: #3498db;
+                      --success: #2ecc71;
+                      --danger: #e74c3c;
+                      --text: #333;
+                      --background: #f4f4f4;
+                    }
+                    * { box-sizing: border-box; margin: 0; padding: 0; }
+                    body {
+                      font-family: 'Roboto', sans-serif;
+                      background: var(--background);
+                      color: var(--text);
+                      display: block;
+                      min-height: 100vh;
+                      direction: rtl;
+                    }
+                    
+                    .container {
+                      max-width: 800px;
+                      margin: 20px auto;
+                      padding: 0 15px;
+                    }
+                    header.xo-header {
+                      background: linear-gradient(135deg, #2c3e50, #3498db);
+                      color: #fff;
+                      padding: 20px;
+                      text-align: center;
+                      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+                      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+                    }
+                    header.xo-header h1 { margin: 0; font-size: 2.5em; }
+                    #scoreboard {
+                      display: grid;
+                      grid-template-columns: repeat(3, 1fr);
+                      gap: 10px;
+                      background: #34495e;
+                      color: white;
+                      padding: 15px;
+                      border-radius: 8px;
+                      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                      text-align: center;
+                      font-size: 1.2em;
+                      margin-bottom: 20px;
+                    }
+                    #gameOptions {
+                      text-align: center;
+                      margin-bottom: 20px;
+                    }
+                    #gameOptions label { margin-right: 5px; }
+                    #gameOptions select {
+                      padding: 5px;
+                      font-size: 1em;
+                      margin: 0 10px;
+                    }
+                    #status { text-align: center; font-size: 1.5em; margin-bottom: 20px; }
+                    .board {
+                      display: grid;
+                      grid-template-columns: repeat(3, 1fr);
+                      gap: 5px;
+                      background: #424852;
+                      padding: 5px;
+                      border-radius: 10px;
+                      max-width: 320px;
+                      margin: 0 auto 20px;
+                    }
+                    .cell {
+                      background: #ecf0f1;
+                      height: 100px;
+                      font-size: 3.5em;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      cursor: pointer;
+                      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                      color: #2c3e50;
+                      border-radius: 5px;
+                    }
+                    .cell:hover {
+                      background: #bdc3c7;
+                      transform: rotate(3deg) scale(1.1);
+                    }
+                    .cell.taken { cursor: not-allowed; }
+                    .cell.winning { background: #2ecc71; color: white; }
+                    .buttons {
+                      text-align: center;
+                      margin-bottom: 30px;
+                    }
+                    .buttons button {
+                      padding: 10px 20px;
+                      font-size: 1em;
+                      margin: 5px;
+                      border: none;
+                      border-radius: 5px;
+                      cursor: pointer;
+                      transition: transform 0.2s, box-shadow 0.2s;
+                      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+                    }
+                    .buttons button:hover {
+                      transform: translateY(-2px);
+                      box-shadow: 0 6px 8px rgba(0,0,0,0.2);
+                    }
+                    .btn-new { background: #3498db; color: #fff; }
+                    .btn-reset { background: #e74c3c; color: #fff; }
+                    .overlay {
+                      position: fixed;
+                      top: 0; left: 0; right: 0; bottom: 0;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      font-size: 3em;
+                      z-index: 1000;
+                      opacity: 0;
+                      pointer-events: none;
+                      transition: opacity 0.5s ease;
+                    }
+                    .overlay.active {
+                      opacity: 1;
+                      pointer-events: all;
+                    }
+                    .overlay.win {
+                      background: rgba(46, 204, 113, 0.9);
+                      color: white;
+                      animation: animateOverlay 2s ease;
+                    }
+                    .overlay.lose {
+                      background: rgba(231, 76, 60, 0.9);
+                      color: white;
+                      animation: animateOverlay 2s ease;
+                    }
+                    .overlay.draw {
+                      background: rgba(255, 165, 0, 0.9);
+                      color: white;
+                      animation: animateOverlay 2s ease;
+                    }
+                    @keyframes animateOverlay {
+                      0% { transform: scale(0.5); }
+                      50% { transform: scale(1.1); }
+                      100% { transform: scale(1); }
+                    }
+                    @keyframes cellPop {
+                      0% { transform: scale(0); }
+                      90% { transform: scale(1.1); }
+                      100% { transform: scale(1); }
+                    }
+                    .cell:not(.taken) { animation: cellPop 0.3s ease; }
+                    
+                    @media screen and (max-width: 768px) {
+                      body { display: block; }
+                      #scoreboard { grid-template-columns: 1fr; }
+                      .board { max-width: 100%; }
+                    }
+                  </style>
+                </head>
+                <body>
+                  <div class="container">
+                    <header class="xo-header">
+                      <h1>لعبة X و O</h1>
+                    </header>
+                    <div id="scoreboard">
+                      <div>لاعب X: <span id="scoreX">0</span></div>
+                      <div>الوقت المتبقي: <span id="timer">30</span></div>
+                      <div>لاعب O: <span id="scoreO">0</span></div>
+                    </div>
+                    <div id="gameOptions">
+                      <label for="modeSelect">وضع اللعبة:</label>
+                      <select id="modeSelect" onchange="toggleDifficulty()">
+                        <option value="pvp">لاعب ضد لاعب</option>
+                        <option value="bot">لاعب ضد البوت</option>
+                      </select>
+                      <span id="difficultyContainer" style="display:none;">
+                        <label for="difficultySelect">مستوى البوت:</label>
+                        <select id="difficultySelect">
+                          <option value="سهل">سهل</option>
+                          <option value="متوسط">متوسط</option>
+                          <option value="صعب">صعب</option>
+                        </select>
+                      </span>
+                    </div>
+                    <div id="status">دور اللاعب X</div>
+                    <div class="board" id="board"></div>
+                    <div class="buttons">
+                      <button class="btn-new" onclick="newGame()">لعبة جديدة</button>
+                      <button class="btn-reset" onclick="resetScores()">إعادة ضبط النتائج</button>
+                    </div>
+                  </div>
+                  
+                  <div id="lostOverlay" class="overlay lose">لقد خسرت!</div>
+                  <div id="winOverlay" class="overlay win">لقد فزت!</div>
+                  <div id="drawOverlay" class="overlay draw">التعادل!</div>
+                  
+                  <script>
+                    let board = ['', '', '', '', '', '', '', '', ''];
+                    let currentPlayer = 'X';
+                    let gameActive = true;
+                    let winningCombinationFound = null;
+                    let scoreX = 0, scoreO = 0, scoreDraw = 0;
+                    let gameMode = "pvp";
+                    let botDifficulty = "سهل";
+                    const winningCombinations = [
+                      [0,1,2], [3,4,5], [6,7,8],
+                      [0,3,6], [1,4,7], [2,5,8],
+                      [0,4,8], [2,4,6]
+                    ];
+                    let timeLeft = 30, timerInterval;
+                    
+                    function startTimer() {
+                      clearInterval(timerInterval);
+                      timeLeft = 30;
+                      document.getElementById('timer').textContent = timeLeft;
+                      timerInterval = setInterval(() => {
+                        timeLeft--;
+                        document.getElementById('timer').textContent = timeLeft;
+                        if(timeLeft <= 0) { clearInterval(timerInterval); handleTimeout(); }
+                      }, 1000);
+                    }
+                    
+                    function handleTimeout() {
+                      gameActive = false;
+                      document.getElementById("status").textContent = "انتهى الوقت!";
+                      if(currentPlayer === 'X') scoreO++;
+                      else scoreX++;
+                      updateScoreDisplay();
+                      document.getElementById("status").textContent += " سيتم بدء لعبة جديدة تلقائيًا...";
+                      setTimeout(newGame, 3000);
+                    }
+                    
+                    function renderBoard() {
+                      const boardElement = document.getElementById("board");
+                      boardElement.innerHTML = '';
+                      board.forEach((cell, index) => {
+                        const cellElement = document.createElement("div");
+                        cellElement.classList.add("cell");
+                        cellElement.textContent = cell;
+                        if(winningCombinationFound && winningCombinationFound.includes(index)) {
+                          cellElement.classList.add("winning");
+                        }
+                        cellElement.addEventListener("click", () => cellClicked(index));
+                        if(cell !== '') cellElement.classList.add("taken");
+                        boardElement.appendChild(cellElement);
+                      });
+                    }
+                    
+                    function cellClicked(index) {
+                      if(board[index] !== '' || !gameActive) return;
+                      if(gameMode === "bot" && currentPlayer !== 'X') return;
+                      board[index] = currentPlayer;
+                      checkWinner();
+                      renderBoard();
+                      if(gameActive) {
+                        if(gameMode === "bot") {
+                          currentPlayer = 'O';
+                          document.getElementById("status").textContent = "دور البوت";
+                          setTimeout(botMove, 500);
+                        } else {
+                          currentPlayer = (currentPlayer === 'X') ? 'O' : 'X';
+                          document.getElementById("status").textContent = "دور اللاعب " + currentPlayer;
+                        }
+                      }
+                    }
+                    
+                    function checkWinner() {
+                      for(let combination of winningCombinations) {
+                        const [a, b, c] = combination;
+                        if(board[a] && board[a] === board[b] && board[a] === board[c]) {
+                          gameActive = false;
+                          winningCombinationFound = combination;
+                          document.getElementById("status").textContent = "الفائز هو " + board[a] + "!";
+                          updateScore(board[a]);
+                          if(gameMode === "bot") {
+                            if(board[a] === 'X') setTimeout(showWinAnimation, 500);
+                            else if(board[a] === 'O') setTimeout(showLostAnimation, 500);
+                          }
+                          document.getElementById("status").textContent += " سيتم بدء لعبة جديدة تلقائيًا...";
+                          setTimeout(newGame, 3000);
+                          return;
+                        }
+                      }
+                      if(!board.includes('')) {
+                        gameActive = false;
+                        document.getElementById("status").textContent = "التعادل!";
+                        updateScore('draw');
+                        showDrawAnimation();
+                        document.getElementById("status").textContent += " سيتم بدء لعبة جديدة تلقائيًا...";
+                        setTimeout(newGame, 3000);
+                      }
+                    }
+                    
+                    function updateScore(winner) {
+                      if(winner === 'X') { scoreX++; document.getElementById("scoreX").textContent = scoreX; }
+                      else if(winner === 'O') { scoreO++; document.getElementById("scoreO").textContent = scoreO; }
+                      else if(winner === 'draw') { scoreDraw++; }
+                      localStorage.setItem('ticTacToeScores', JSON.stringify({ X: scoreX, O: scoreO, draw: scoreDraw }));
+                    }
+                    
+                    function updateScoreDisplay() {
+                      document.getElementById("scoreX").textContent = scoreX;
+                      document.getElementById("scoreO").textContent = scoreO;
+                    }
+                    
+                    function newGame() {
+                      clearInterval(timerInterval);
+                      gameMode = document.getElementById("modeSelect").value;
+                      if(gameMode === "bot") { botDifficulty = document.getElementById("difficultySelect").value; }
+                      board = ['', '', '', '', '', '', '', '', ''];
+                      currentPlayer = 'X';
+                      gameActive = true;
+                      winningCombinationFound = null;
+                      document.getElementById("status").textContent = "دور اللاعب X";
+                      renderBoard();
+                      startTimer();
+                    }
+                    
+                    function resetScores() {
+                      scoreX = scoreO = scoreDraw = 0;
+                      updateScoreDisplay();
+                      localStorage.removeItem('ticTacToeScores');
+                      newGame();
+                    }
+                    
+                    function botMove() {
+                      if(!gameActive) return;
+                      let move;
+                      if(botDifficulty === 'سهل') move = getRandomMove();
+                      else if(botDifficulty === 'متوسط') move = mediumBotMove();
+                      else if(botDifficulty === 'صعب') move = bestMove();
+                      board[move] = 'O';
+                      checkWinner();
+                      if(gameActive) { currentPlayer = 'X'; document.getElementById("status").textContent = "دور اللاعب X"; }
+                      renderBoard();
+                    }
+                    
+                    function getAvailableMoves(bd = board) {
+                      let moves = [];
+                      for(let i = 0; i < bd.length; i++) { if(bd[i] === '') moves.push(i); }
+                      return moves;
+                    }
+                    
+                    function getRandomMove() {
+                      let moves = getAvailableMoves();
+                      return moves[Math.floor(Math.random() * moves.length)];
+                    }
+                    
+                    function mediumBotMove() {
+                      let moves = getAvailableMoves();
+                      for(let i = 0; i < moves.length; i++) {
+                        let idx = moves[i];
+                        board[idx] = 'O';
+                        if(checkWinnerForBoard(board) === 'O') { board[idx] = ''; return idx; }
+                        board[idx] = '';
+                      }
+                      for(let i = 0; i < moves.length; i++) {
+                        let idx = moves[i];
+                        board[idx] = 'X';
+                        if(checkWinnerForBoard(board) === 'X') { board[idx] = ''; return idx; }
+                        board[idx] = '';
+                      }
+                      return getRandomMove();
+                    }
+                    
+                    function bestMove() {
+                      let bestScore = -Infinity, move;
+                      let moves = getAvailableMoves();
+                      for(let i = 0; i < moves.length; i++) {
+                        let idx = moves[i];
+                        board[idx] = 'O';
+                        let score = minimax(board, 0, false);
+                        board[idx] = '';
+                        if(score > bestScore) { bestScore = score; move = idx; }
+                      }
+                      return move;
+                    }
+                    
+                    function minimax(bd, depth, isMaximizing) {
+                      let result = checkWinnerForBoard(bd);
+                      if(result !== null) {
+                        if(result === 'O') return 10 - depth;
+                        else if(result === 'X') return depth - 10;
+                        else if(result === 'draw') return 0;
+                      }
+                      if(isMaximizing) {
+                        let bestScore = -Infinity;
+                        let moves = getAvailableMoves(bd);
+                        for(let i = 0; i < moves.length; i++) {
+                          bd[moves[i]] = 'O';
+                          let score = minimax(bd, depth + 1, false);
+                          bd[moves[i]] = '';
+                          bestScore = Math.max(score, bestScore);
+                        }
+                        return bestScore;
+                      } else {
+                        let bestScore = Infinity;
+                        let moves = getAvailableMoves(bd);
+                        for(let i = 0; i < moves.length; i++) {
+                          bd[moves[i]] = 'X';
+                          let score = minimax(bd, depth + 1, true);
+                          bd[moves[i]] = '';
+                          bestScore = Math.min(score, bestScore);
+                        }
+                        return bestScore;
+                      }
+                    }
+                    
+                    function checkWinnerForBoard(bd) {
+                      for(let combination of winningCombinations) {
+                        const [a, b, c] = combination;
+                        if(bd[a] && bd[a] === bd[b] && bd[a] === bd[c]) return bd[a];
+                      }
+                      if(!bd.includes('')) return 'draw';
+                      return null;
+                    }
+                    
+                    function toggleDifficulty() {
+                      let mode = document.getElementById("modeSelect").value;
+                      let diffContainer = document.getElementById("difficultyContainer");
+                      if(mode === "bot") { diffContainer.style.display = "inline"; }
+                      else { diffContainer.style.display = "none"; }
+                    }
+                    
+                    function showLostAnimation() {
+                      const lostOverlay = document.getElementById("lostOverlay");
+                      lostOverlay.classList.add("active");
+                      setTimeout(() => { lostOverlay.classList.remove("active"); }, 2000);
+                    }
+                    
+                    function showWinAnimation() {
+                      const winOverlay = document.getElementById("winOverlay");
+                      winOverlay.classList.add("active");
+                      setTimeout(() => { winOverlay.classList.remove("active"); }, 2000);
+                    }
+                    
+                    function showDrawAnimation() {
+                      const drawOverlay = document.getElementById("drawOverlay");
+                      drawOverlay.classList.add("active");
+                      setTimeout(() => { drawOverlay.classList.remove("active"); }, 2000);
+                    }
+                    
+                    window.addEventListener('load', () => {
+                      const savedScores = JSON.parse(localStorage.getItem('ticTacToeScores'));
+                      if(savedScores) {
+                        scoreX = savedScores.X || 0;
+                        scoreO = savedScores.O || 0;
+                        scoreDraw = savedScores.draw || 0;
+                        updateScoreDisplay();
+                      }
+                      renderBoard();
+                    });
+                  <\/script>
+                </body>
+                </html>
+            `);
+            iframeDoc.close();
+        }
+        
+        function startUNO() {
+            // هنا سيتم تحميل لعبة UNO الكاملة
+            const gameContent = document.getElementById('game-content');
+            gameContent.innerHTML = `
+                <div style="width: 100%; height: 80vh; border: none; border-radius: 10px; overflow: hidden;">
+                    <iframe src="about:blank" id="uno-game-frame" style="width: 100%; height: 100%; border: none;"></iframe>
+                </div>
+            `;
+            
+            // إنشاء محتوى لعبة UNO داخل الإطار
+            const iframe = document.getElementById('uno-game-frame');
+            const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+            
+            iframeDoc.open();
+            iframeDoc.write(`
+                <!DOCTYPE html>
+                <html lang="ar" dir="rtl">
+                <head>
+                  <meta charset="UTF-8" />
+                  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+                  <title>منصة الألعاب - UNO</title>
+                  <style>
+                    @font-face {
+                      font-family: 'ARA HAMAH ALFIDAA';
+                      src: url('ARA_HAMAH_ALFIDAA.woff2') format('woff2');
+                    }
+                    
+                    :root {
+                      --primary: #2c3e50;
+                      --secondary: #3498db;
+                      --success: #2ecc71;
+                      --danger: #e74c3c;
+                      --text: #333;
+                      --background: #1b568d9a;
+                      --card-width: 100px;
+                      --card-height: 140px;
+                    }
+                    * { box-sizing: border-box; margin: 0; padding: 0; }
+                    body {
+                      font-family: 'Roboto', sans-serif;
+                      background: var(--background);
+                      color: var(--text);
+                      min-height: 100vh;
+                      direction: rtl;
+                      position: relative;
+                    }
+                    .main-content { padding: 30px; flex: 1; position: relative; }
+                    
+                    #uno {
+                      position: relative;
+                      overflow: hidden;
+                    }
+                    #background-shapes {
+                      position: absolute;
+                      top: 0;
+                      left: 0;
+                      width: 100%;
+                      height: 100%;
+                      z-index: 0;
+                      pointer-events: none;
+                    }
+                    .background-shape {
+                      position: absolute;
+                      opacity: 0.2;
+                      font-weight: bold;
+                      animation: float 10s linear infinite;
+                    }
+                    @keyframes float {
+                      0% { transform: translateY(0); }
+                      50% { transform: translateY(-20px); }
+                      100% { transform: translateY(0); }
+                    }
+                    
+                    .game-container {
+                      position: relative;
+                      z-index: 1;
+                      display: none;
+                    }
+                    .game-container.active { display: block; }
+                    
+                    #uno-settings {
+                      max-width: 500px;
+                      margin: 0 auto 20px;
+                      text-align: center;
+                      padding: 20px;
+                      background: rgba(238, 238, 238, 0.9);
+                      border-radius: 15px;
+                      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                    }
+                    #mode-options { margin-bottom: 15px; }
+                    #mode-options .mode-option {
+                      display: inline-block;
+                      padding: 10px 20px;
+                      margin: 5px;
+                      border: 2px solid var(--secondary);
+                      border-radius: 5px;
+                      cursor: pointer;
+                      transition: all 0.3s ease;
+                      font-weight: bold;
+                    }
+                    #mode-options .mode-option.active {
+                      background-color: var(--secondary);
+                      color: white;
+                      transform: translateY(-3px);
+                      box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+                    }
+                    #mode-options input[type="radio"] { display: none; }
+                    #uno-settings select,
+                    #uno-settings button {
+                      margin: 10px 0;
+                      padding: 8px 15px;
+                      font-size: 1em;
+                      border-radius: 5px;
+                      border: 1px solid #ccc;
+                      cursor: pointer;
+                    }
+                    #uno-settings button {
+                      background-color: var(--secondary);
+                      color: white;
+                      border: none;
+                      transition: all 0.3s ease;
+                    }
+                    #uno-settings button:hover {
+                      background-color: #2980b9;
+                      transform: translateY(-2px);
+                      box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+                    }
+                    #uno-gameArea { text-align: center; }
+                    
+                    .game-buttons {
+                      display: flex;
+                      justify-content: center;
+                      gap: 10px;
+                      margin-bottom: 15px;
+                    }
+                    .game-button {
+                      padding: 8px 16px;
+                      border: none;
+                      border-radius: 5px;
+                      cursor: pointer;
+                      font-weight: bold;
+                      transition: all 0.3s ease;
+                    }
+                    #uno-back {
+                      background: var(--secondary);
+                      color: white;
+                    }
+                    #uno-restart {
+                      background: var(--danger);
+                      color: white;
+                    }
+                    .game-button:hover {
+                      opacity: 0.9;
+                      transform: translateY(-2px);
+                      box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+                    }
+                    
+                    #uno-hands {
+                      display: flex;
+                      justify-content: space-around;
+                      align-items: center;
+                      margin-top: 20px;
+                      flex-wrap: nowrap;
+                    }
+                    #opponent-hand, #player-hand { width: 30%; }
+                    #uno-deck-center {
+                      width: 30%;
+                      display: flex;
+                      flex-direction: column;
+                      align-items: center;
+                      justify-content: center;
+                    }
+                    #uno-deck-center > #uno-deck,
+                    #uno-deck-center > #uno-discard { margin-bottom: 20px; }
+                    #discard-pile {
+                      margin: auto;
+                      width: var(--card-width);
+                      height: var(--card-height);
+                      border-radius: 8px;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      font-weight: bold;
+                      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                      border: 3px solid black;
+                    }
+                    
+                    .uno-card {
+                      width: var(--card-width);
+                      height: var(--card-height);
+                      border-radius: 10px;
+                      margin: 5px;
+                      display: inline-flex;
+                      align-items: center;
+                      justify-content: center;
+                      font-weight: bold;
+                      cursor: pointer;
+                      font-family: 'ARA HAMAH ALFIDAA', sans-serif;
+                      background: linear-gradient(145deg, #ffffff, #dcdcdc);
+                      border: 3px solid black;
+                      position: relative;
+                      font-size: 1.5em;
+                      transition: transform 0.3s ease;
+                      box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+                    }
+                    .uno-card::before {
+                      content: "";
+                      position: absolute;
+                      top: 0;
+                      left: 0;
+                      width: 100%;
+                      height: 50%;
+                      background: rgba(255,255,255,0.4);
+                      border-top-left-radius: 10px;
+                      border-top-right-radius: 10px;
+                    }
+                    .red { background: #ff3131; color: white; }
+                    .blue { background: #38b6ff; color: white; }
+                    .green { background: #82e100; color: white; }
+                    .yellow { background: #f6db12; color: black; }
+                    .wild { 
+                      background: linear-gradient(145deg, #8e44ad, #c0392b); 
+                      color: white; 
+                    }
+                    
+                    .player-card:hover { 
+                      transform: translateY(-15px) scale(1.05);
+                      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+                    }
+                    
+                    .animate-select {
+                      animation: selectAnimation 0.5s ease-out forwards;
+                    }
+                    @keyframes selectAnimation {
+                      0% { transform: translateX(0); opacity: 1; }
+                      100% { transform: translateX(100%) rotate(15deg); opacity: 0; }
+                    }
+                    
+                    .animate-draw { animation: drawCardAnimation 1.5s ease; }
+                    @keyframes drawCardAnimation {
+                      0% { transform: translateY(0); opacity: 1; }
+                      50% { transform: translateY(-20px); opacity: 0.5; }
+                      100% { transform: translateY(0); opacity: 1; }
+                    }
+                    .animate-skip { animation: skipAnimation 1.5s ease; }
+                    @keyframes skipAnimation {
+                      0% { transform: scale(1); }
+                      50% { transform: scale(1.2); }
+                      100% { transform: scale(1); }
+                    }
+                    .animate-reverse { animation: reverseAnimation 1.5s ease; }
+                    @keyframes reverseAnimation {
+                      0% { transform: rotateY(0deg); }
+                      50% { transform: rotateY(180deg); }
+                      100% { transform: rotateY(360deg); }
+                    }
+                    .animate-wild { animation: wildAnimation 1.5s ease; }
+                    @keyframes wildAnimation {
+                      0% { transform: scale(1); }
+                      50% { transform: scale(1.3); }
+                      100% { transform: scale(1); }
+                    }
+                    .animate-draw4 { animation: draw4Animation 1.5s ease; }
+                    @keyframes draw4Animation {
+                      0% { transform: translateX(0); }
+                      50% { transform: translateX(20px); }
+                      100% { transform: translateX(0); }
+                    }
+                    
+                    #draw-card {
+                      position: relative;
+                      width: var(--card-width);
+                      height: var(--card-height);
+                      background: white;
+                      border: 1px solid #bbb;
+                      border-radius: 10px;
+                      font-size: 1em;
+                      font-weight: bold;
+                      color: var(--text);
+                      cursor: pointer;
+                      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                      transition: all 0.3s ease;
+                      display: flex;
+                      flex-direction: column;
+                      align-items: center;
+                      justify-content: center;
+                    }
+                    #draw-card:hover { 
+                      transform: translateY(-5px) scale(1.05);
+                      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+                    }
+                    #draw-card::before,
+                    #draw-card::after {
+                      content: "";
+                      position: absolute;
+                      top: -5px;
+                      left: -5px;
+                      width: 100%;
+                      height: 100%;
+                      background: inherit;
+                      border-radius: 10px;
+                      z-index: -1;
+                      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                    }
+                    #draw-card::after { top: -10px; left: -10px; z-index: -2; }
+                    
+                    #colorModal {
+                      position: fixed;
+                      top: 0; left: 0;
+                      width: 100%; height: 100%;
+                      background: rgba(0,0,0,0.7);
+                      display: none;
+                      align-items: center;
+                      justify-content: center;
+                      z-index: 1000;
+                      backdrop-filter: blur(5px);
+                    }
+                    #colorModal.active { display: flex; }
+                    .modal-content {
+                      background: white;
+                      padding: 30px;
+                      border-radius: 15px;
+                      text-align: center;
+                      animation: modalFadeIn 0.5s ease;
+                      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+                      max-width: 90%;
+                      width: 400px;
+                    }
+                    @keyframes modalFadeIn {
+                      from { opacity: 0; transform: scale(0.8); }
+                      to { opacity: 1; transform: scale(1); }
+                    }
+                    .color-options {
+                      display: flex;
+                      justify-content: center;
+                      gap: 15px;
+                      margin-top: 20px;
+                      flex-wrap: wrap;
+                    }
+                    .color-option {
+                      width: 60px;
+                      height: 60px;
+                      border-radius: 50%;
+                      cursor: pointer;
+                      transition: all 0.3s ease;
+                      border: 3px solid transparent;
+                      box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+                    }
+                    .color-option:hover { 
+                      transform: scale(1.2);
+                      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                    }
+                    .color-option.selected {
+                      border: 3px solid black;
+                      transform: scale(1.1);
+                    }
+                    .color-option.red { background-color: #ff3131; }
+                    .color-option.blue { background-color: #38b6ff; }
+                    .color-option.green { background-color: #82e100; }
+                    .color-option.yellow { background-color: #f6db12; }
+                    
+                    #endGameOverlay {
+                      position: fixed;
+                      top: 0; left: 0;
+                      width: 100%; height: 100%;
+                      background: rgba(0,0,0,0.9);
+                      display: none;
+                      align-items: center;
+                      justify-content: center;
+                      z-index: 1001;
+                      flex-direction: column;
+                      backdrop-filter: blur(5px);
+                    }
+                    #endGameOverlay.active {
+                      display: flex;
+                      animation: fadeIn 0.5s ease;
+                    }
+                    .end-message {
+                      font-size: 3em;
+                      color: white;
+                      text-align: center;
+                      animation: scaleUp 0.5s ease;
+                      margin-bottom: 30px;
+                      text-shadow: 0 3px 10px rgba(0,0,0,0.5);
+                    }
+                    .end-button {
+                      padding: 12px 25px;
+                      background: var(--secondary);
+                      color: white;
+                      border: none;
+                      border-radius: 5px;
+                      font-size: 1.2em;
+                      cursor: pointer;
+                      transition: all 0.3s ease;
+                      box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+                    }
+                    .end-button:hover {
+                      background: #2980b9;
+                      transform: translateY(-3px);
+                      box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+                    }
+                    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+                    @keyframes scaleUp { from { transform: scale(0.5); } to { transform: scale(1); } }
+                    
+                    .game-info {
+                      background: rgba(255,255,255,0.9);
+                      padding: 15px;
+                      border-radius: 10px;
+                      margin-bottom: 20px;
+                      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+                      display: flex;
+                      justify-content: space-around;
+                      align-items: center;
+                    }
+                    .info-item {
+                      text-align: center;
+                    }
+                    .info-label {
+                      font-weight: bold;
+                      color: var(--primary);
+                      margin-bottom: 5px;
+                    }
+                    .info-value {
+                      font-size: 1.2em;
+                      color: var(--secondary);
+                    }
+                    
+                    @media screen and (max-width: 768px) {
+                      :root {
+                        --card-width: 70px;
+                        --card-height: 100px;
+                      }
+                      body { flex-direction: column; }
+                      .main-content { padding: 15px; }
+                      #uno-settings, #uno-gameArea { width: 100%; }
+                      #uno-hands { flex-direction: column; }
+                      #opponent-hand, #player-hand, #uno-deck-center { 
+                        width: 100%; 
+                        margin-bottom: 15px;
+                      }
+                      .uno-card {
+                        width: var(--card-width);
+                        height: var(--card-height);
+                        font-size: 1em;
+                      }
+                      .game-buttons {
+                        flex-direction: column;
+                        gap: 8px;
+                      }
+                      .game-button {
+                        width: 100%;
+                      }
+                      .color-option {
+                        width: 50px;
+                        height: 50px;
+                      }
+                      .end-message {
+                        font-size: 2em;
+                      }
+                    }
+                  </style>
+                </head>
+                <body>
+                  <main class="main-content">
+                    <section id="uno" class="game-container active">
+                      <div id="background-shapes"></div>
+                      
+                      <h1>لعبة UNO</h1>
+                      <div id="uno-settings">
+                        <div id="mode-options">
+                          <label class="mode-option active">
+                            <input type="radio" name="uno-mode" value="bot" checked />
+                            لعب ضد الحاسوب
+                          </label>
+                          <label class="mode-option">
+                            <input type="radio" name="uno-mode" value="human" />
+                            لعب ضد شخص
+                          </label>
+                        </div>
+                        <div id="uno-bot-difficulty">
+                          <label>
+                            مستوى الحاسوب:
+                            <select id="uno-difficulty">
+                              <option value="easy">سهل</option>
+                              <option value="medium">متوسط</option>
+                              <option value="hard">صعب</option>
+                            </select>
+                          </label>
+                        </div>
+                        <button id="uno-startGame">ابدأ اللعبة</button>
+                      </div>
+                      <div id="uno-gameArea" style="display:none;">
+                        <div class="game-buttons">
+                          <button id="uno-back" class="game-button">رجوع للإعدادات</button>
+                          <button id="uno-restart" class="game-button">إعادة تشغيل</button>
+                        </div>
+                        
+                        <div class="game-info">
+                          <div class="info-item">
+                            <div class="info-label">دور</div>
+                            <div class="info-value" id="current-turn">اللاعب 1</div>
+                          </div>
+                          <div class="info-item">
+                            <div class="info-label">الاتجاه</div>
+                            <div class="info-value" id="game-direction">في اتجاه عقارب الساعة</div>
+                          </div>
+                          <div class="info-item">
+                            <div class="info-label">الأوراق المتبقية</div>
+                            <div class="info-value" id="deck-count-info">0</div>
+                          </div>
+                        </div>
+                        
+                        <div id="uno-hands">
+                          <div id="opponent-hand">
+                            <h3>يد الخصم (<span id="opponent-card-count">0</span>)</h3>
+                            <div id="opponent-cards"></div>
+                          </div>
+                          <div id="uno-deck-center">
+                            <div id="uno-deck">
+                              <button id="draw-card">
+                                اسحب ورقة (<span id="deck-count"></span>)
+                              </button>
+                            </div>
+                            <div id="uno-discard">
+                              <h2>الورقة الحالية</h2>
+                              <div id="discard-pile" class="uno-card"></div>
+                            </div>
+                          </div>
+                          <div id="player-hand">
+                            <h3>يدك (<span id="player-card-count">0</span>)</h3>
+                            <div id="player-cards"></div>
+                          </div>
+                        </div>
+                      </div>
+                    </section>
+                  </main>
+                  
+                  <div id="colorModal">
+                    <div class="modal-content">
+                      <h2>اختر لونك</h2>
+                      <div class="color-options">
+                        <div class="color-option red" data-color="red"></div>
+                        <div class="color-option blue" data-color="blue"></div>
+                        <div class="color-option green" data-color="green"></div>
+                        <div class="color-option yellow" data-color="yellow"></div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div id="endGameOverlay">
+                    <div class="end-message"></div>
+                    <button class="end-button">العودة للقائمة الرئيسية</button>
+                  </div>
+                  
+                  <script>
+                    function initUNO() {
+                      document.querySelectorAll('#mode-options input[name="uno-mode"]').forEach((radio) => {
+                        radio.addEventListener("change", () => {
+                          document.querySelectorAll("#mode-options .mode-option").forEach((label) => label.classList.remove("active"));
+                          radio.parentElement.classList.add("active");
+                          UNOGame.mode = radio.value;
+                          const botDiff = document.getElementById("uno-bot-difficulty");
+                          botDiff.style.display = UNOGame.mode === "bot" ? "block" : "none";
+                        });
+                      });
+                      
+                      document.getElementById("uno-difficulty").addEventListener("change", (e) => { 
+                        UNOGame.difficulty = e.target.value; 
+                      });
+                      
+                      document.getElementById("uno-startGame").addEventListener("click", () => { 
+                        UNOGame.startGame(); 
+                      });
+                      
+                      document.getElementById("draw-card").addEventListener("click", () => {
+                        if (UNOGame.isCurrentPlayerHuman()) {
+                          UNOGame.drawCard(UNOGame.currentPlayer);
+                          UNOGame.updateUI();
+                          UNOGame.nextTurn();
+                        }
+                      });
+                      
+                      document.getElementById("uno-back").addEventListener("click", () => { 
+                        UNOGame.backToSettings(); 
+                      });
+                      
+                      document.getElementById("uno-restart").addEventListener("click", () => {
+                        if (confirm("هل تريد إعادة تشغيل اللعبة؟")) {
+                          UNOGame.startGame();
+                        }
+                      });
+                      
+                      document.querySelector("#endGameOverlay .end-button").addEventListener("click", () => {
+                        document.getElementById("endGameOverlay").classList.remove("active");
+                        UNOGame.backToSettings();
+                      });
+                    }
+                    
+                    function showColorSelection() {
+                      return new Promise((resolve) => {
+                        const modal = document.getElementById("colorModal");
+                        modal.classList.add("active");
+                        const options = modal.querySelectorAll(".color-option");
+                        
+                        options.forEach(opt => opt.classList.remove("selected"));
+                        
+                        options.forEach((option) => {
+                          option.onclick = function () {
+                            options.forEach(opt => opt.classList.remove("selected"));
+                            this.classList.add("selected");
+                            
+                            setTimeout(() => {
+                              const selectedColor = this.getAttribute("data-color");
+                              modal.classList.remove("active");
+                              resolve(selectedColor);
+                            }, 300);
+                          };
+                        });
+                      });
+                    }
+                    
+                    function generateBackgroundShapes() {
+                      const container = document.getElementById("background-shapes");
+                      container.innerHTML = "";
+                      const shapes = ["UNO", "Skip", "Reverse", "+2", "Wild", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
+                      const colors = ["red", "blue", "green", "yellow", "purple", "orange"];
+                      const numShapes = 20;
+                      
+                      for (let i = 0; i < numShapes; i++) {
+                        const shapeDiv = document.createElement("div");
+                        shapeDiv.className = "background-shape";
+                        shapeDiv.textContent = shapes[Math.floor(Math.random() * shapes.length)];
+                        shapeDiv.style.color = colors[Math.floor(Math.random() * colors.length)];
+                        shapeDiv.style.fontSize = (Math.floor(Math.random() * 3) + 2) + "em";
+                        shapeDiv.style.left = Math.floor(Math.random() * 100) + "%";
+                        shapeDiv.style.top = Math.floor(Math.random() * 100) + "%";
+                        shapeDiv.style.animationDelay = Math.random() * 5 + "s";
+                        shapeDiv.style.animationDuration = (Math.random() * 10 + 5) + "s";
+                        container.appendChild(shapeDiv);
+                      }
+                    }
+                    
+                    const UNOGame = {
+                      deck: [],
+                      players: [[], []],
+                      discardPile: [],
+                      currentPlayer: 0,
+                      mode: "bot",
+                      difficulty: "easy",
+                      direction: 1,
+                      gameStarted: false,
+                      init() { 
+                        initUNO(); 
+                        generateBackgroundShapes();
+                      },
+                      startGame() {
+                        this.gameStarted = true;
+                        document.getElementById("uno-settings").style.display = "none";
+                        document.getElementById("uno-gameArea").style.display = "block";
+                        generateBackgroundShapes();
+                        this.deck = this.generateDeck();
+                        this.shuffle(this.deck);
+                        this.players = [[], []];
+                        for (let i = 0; i < 7; i++) {
+                          this.players[0].push(this.deck.pop());
+                          this.players[1].push(this.deck.pop());
+                        }
+                        let firstCard = this.deck.pop();
+                        while (["Wild", "WildDraw4", "+2", "Skip", "Reverse"].includes(firstCard.value)) {
+                          this.deck.unshift(firstCard);
+                          this.shuffle(this.deck);
+                          firstCard = this.deck.pop();
+                        }
+                        this.discardPile = [firstCard];
+                        this.currentPlayer = 0;
+                        this.direction = 1;
+                        this.updateUI();
+                        if (!this.isCurrentPlayerHuman()) {
+                          setTimeout(() => this.botMove(), 1000);
+                        }
+                      },
+                      backToSettings() {
+                        document.getElementById("uno-settings").style.display = "block";
+                        document.getElementById("uno-gameArea").style.display = "none";
+                        this.deck = [];
+                        this.players = [[], []];
+                        this.discardPile = [];
+                        this.currentPlayer = 0;
+                        this.direction = 1;
+                        this.gameStarted = false;
+                      },
+                      generateDeck() {
+                        const colors = ["red", "blue", "green", "yellow"];
+                        const numbers = ["0","1","2","3","4","5","6","7","8","9"];
+                        const specials = ["Skip", "Reverse", "+2"];
+                        let deck = [];
+                        colors.forEach((color) => {
+                          deck.push({ color: color, value: "0" });
+                          for (let i = 1; i < numbers.length; i++) {
+                            deck.push({ color: color, value: numbers[i] });
+                            deck.push({ color: color, value: numbers[i] });
+                          }
+                          specials.forEach((special) => {
+                            deck.push({ color: color, value: special });
+                            deck.push({ color: color, value: special });
+                          });
+                        });
+                        for (let i = 0; i < 4; i++) {
+                          deck.push({ color: "wild", value: "Wild" });
+                          deck.push({ color: "wild", value: "WildDraw4" });
+                        }
+                        return deck;
+                      },
+                      shuffle(deck) {
+                        for (let i = deck.length - 1; i > 0; i--) {
+                          const j = Math.floor(Math.random() * (i + 1));
+                          [deck[i], deck[j]] = [deck[j], deck[i]];
+                        }
+                      },
+                      updateUI() {
+                        document.getElementById("deck-count").textContent = this.deck.length;
+                        document.getElementById("deck-count-info").textContent = this.deck.length;
+                        document.getElementById("player-card-count").textContent = this.players[0].length;
+                        document.getElementById("opponent-card-count").textContent = this.players[1].length;
+                        
+                        const topCard = this.discardPile[this.discardPile.length - 1];
+                        const discardElem = document.getElementById("discard-pile");
+                        discardElem.textContent = topCard.value;
+                        discardElem.className = topCard.color === "wild" ? "uno-card wild" : "uno-card " + topCard.color;
+                        
+                        const turnElem = document.getElementById("current-turn");
+                        if (this.mode === "bot") {
+                          turnElem.textContent = this.currentPlayer === 0 ? "دورك" : "دور الحاسوب";
+                        } else {
+                          turnElem.textContent = "دور اللاعب " + (this.currentPlayer + 1);
+                        }
+                        
+                        const directionElem = document.getElementById("game-direction");
+                        directionElem.textContent = this.direction === 1 ? "في اتجاه عقارب الساعة" : "عكس اتجاه عقارب الساعة";
+                        
+                        const playerCardsDiv = document.getElementById("player-cards");
+                        playerCardsDiv.innerHTML = "";
+                        this.players[0].forEach((card, index) => {
+                          const cardElem = document.createElement("div");
+                          cardElem.className = card.color === "wild" ? "uno-card wild player-card" : "uno-card " + card.color + " player-card";
+                          cardElem.textContent = card.value;
+                          cardElem.addEventListener("click", () => {
+                            if (this.isCurrentPlayerHuman()) {
+                              cardElem.classList.add("animate-select");
+                              setTimeout(() => { this.playCard(0, index); }, 500);
+                            }
+                          });
+                          playerCardsDiv.appendChild(cardElem);
+                        });
+                        
+                        const opponentCardsDiv = document.getElementById("opponent-cards");
+                        opponentCardsDiv.innerHTML = "";
+                        if (this.mode === "bot") {
+                          for (let i = 0; i < this.players[1].length; i++) {
+                            const cardElem = document.createElement("div");
+                            cardElem.className = "uno-card";
+                            cardElem.style.background = "#555";
+                            cardElem.textContent = "?";
+                            opponentCardsDiv.appendChild(cardElem);
+                          }
+                        } else {
+                          this.players[1].forEach((card) => {
+                            const cardElem = document.createElement("div");
+                            cardElem.className = card.color === "wild" ? "uno-card wild" : "uno-card " + card.color;
+                            cardElem.textContent = card.value;
+                            cardElem.addEventListener("click", () => {
+                              if (!this.isCurrentPlayerHuman()) {
+                                this.playCard(1, this.players[1].indexOf(card));
+                              }
+                            });
+                            opponentCardsDiv.appendChild(cardElem);
+                          });
+                        }
+                      },
+                      isCurrentPlayerHuman() {
+                        return this.mode === "bot" ? this.currentPlayer === 0 : this.currentPlayer === 0;
+                      },
+                      getValidMoves(hand) {
+                        const topCard = this.discardPile[this.discardPile.length - 1];
+                        return hand.map((card, index) => {
+                          if (card.color === "wild") return index;
+                          return (card.color === topCard.color || card.value === topCard.value) ? index : -1;
+                        }).filter((index) => index !== -1);
+                      },
+                      playCard(playerIndex, cardIndex) {
+                        const hand = this.players[playerIndex];
+                        const card = hand[cardIndex];
+                        const topCard = this.discardPile[this.discardPile.length - 1];
+                        
+                        if (card.color === "wild" || card.color === topCard.color || card.value === topCard.value) {
+                          hand.splice(cardIndex, 1);
+                          this.discardPile.push(card);
+                          this.updateUI();
+                          
+                          if (this.checkWin()) return;
+                          
+                          switch(card.value) {
+                            case "+2":
+                              this.animatePlusTwo(() => {
+                                const opponentIndex = playerIndex === 0 ? 1 : 0;
+                                this.drawCard(opponentIndex);
+                                this.drawCard(opponentIndex);
+                                this.updateUI();
+                                this.nextTurn();
+                              });
+                              return;
+                              
+                            case "Skip":
+                              this.animateSkip(() => { this.nextTurn(); });
+                              return;
+                              
+                            case "Reverse":
+                              this.animateReverse(() => {
+                                this.direction *= -1;
+                                this.nextTurn();
+                              });
+                              return;
+                              
+                            case "Wild":
+                              this.animateWild(() => {
+                                if (this.isCurrentPlayerHuman()) {
+                                  showColorSelection().then((chosenColor) => {
+                                    this.discardPile[this.discardPile.length - 1].color = chosenColor;
+                                    this.updateUI();
+                                    this.nextTurn();
+                                  });
+                                } else {
+                                  const colors = ["red", "blue", "green", "yellow"];
+                                  const chosenColor = colors[Math.floor(Math.random() * colors.length)];
+                                  setTimeout(() => {
+                                    this.discardPile[this.discardPile.length - 1].color = chosenColor;
+                                    this.updateUI();
+                                    this.nextTurn();
+                                  }, 1000);
+                                }
+                              });
+                              return;
+                              
+                            case "WildDraw4":
+                              this.animateDraw4(() => {
+                                if (this.isCurrentPlayerHuman()) {
+                                  showColorSelection().then((chosenColor) => {
+                                    this.discardPile[this.discardPile.length - 1].color = chosenColor;
+                                    const opponentIndex = this.currentPlayer === 0 ? 1 : 0;
+                                    for (let i = 0; i < 4; i++) {
+                                      this.drawCard(opponentIndex);
+                                    }
+                                    this.updateUI();
+                                    this.nextTurn();
+                                  });
+                                } else {
+                                  const colors = ["red", "blue", "green", "yellow"];
+                                  const chosenColor = colors[Math.floor(Math.random() * colors.length)];
+                                  setTimeout(() => {
+                                    this.discardPile[this.discardPile.length - 1].color = chosenColor;
+                                    const opponentIndex = this.currentPlayer === 0 ? 1 : 0;
+                                    for (let i = 0; i < 4; i++) {
+                                      this.drawCard(opponentIndex);
+                                    }
+                                    this.updateUI();
+                                    this.nextTurn();
+                                  }, 1000);
+                                }
+                              });
+                              return;
+                              
+                            default:
+                              this.nextTurn();
+                          }
+                        } else {
+                          alert("لا يمكنك لعب هذه البطاقة!");
+                        }
+                      },
+                      drawCard(playerIndex) {
+                        if (this.deck.length === 0) {
+                          const top = this.discardPile.pop();
+                          this.deck = this.discardPile;
+                          this.shuffle(this.deck);
+                          this.discardPile = [top];
+                        }
+                        const card = this.deck.pop();
+                        this.players[playerIndex].push(card);
+                      },
+                      nextTurn() {
+                        this.currentPlayer = (this.currentPlayer + this.direction + this.players.length) % this.players.length;
+                        this.updateUI();
+                        
+                        if (!this.isCurrentPlayerHuman()) {
+                          setTimeout(() => this.botMove(), 1000);
+                        }
+                      },
+                      botMove() {
+                        if (!this.gameStarted) return;
+                        
+                        const hand = this.players[1];
+                        const validMoves = this.getValidMoves(hand);
+                        
+                        if (validMoves.length > 0) {
+                          let chosenIndex;
+                          
+                          if (this.difficulty === "easy") {
+                            chosenIndex = validMoves[Math.floor(Math.random() * validMoves.length)];
+                          } 
+                          else if (this.difficulty === "medium") {
+                            const specialCards = validMoves.filter(index => 
+                              ["+2", "Skip", "Reverse", "Wild", "WildDraw4"].includes(hand[index].value)
+                            );
+                            chosenIndex = specialCards.length > 0 
+                              ? specialCards[Math.floor(Math.random() * specialCards.length)]
+                              : validMoves[Math.floor(Math.random() * validMoves.length)];
+                          }
+                          else {
+                            let colorCount = { red: 0, blue: 0, green: 0, yellow: 0 };
+                            hand.forEach((card) => { 
+                              if (card.color in colorCount) colorCount[card.color]++;
+                            });
+                            
+                            const harmfulCards = validMoves.filter(index => 
+                              ["+2", "Skip", "WildDraw4"].includes(hand[index].value)
+                            );
+                            
+                            if (harmfulCards.length > 0) {
+                              chosenIndex = harmfulCards[0];
+                            } else {
+                              chosenIndex = validMoves[0];
+                              let maxCount = -1;
+                              validMoves.forEach((index) => {
+                                const card = hand[index];
+                                if (card.color in colorCount && colorCount[card.color] > maxCount) {
+                                  maxCount = colorCount[card.color];
+                                  chosenIndex = index;
+                                }
+                              });
+                            }
+                          }
+                          
+                          this.playCard(1, chosenIndex);
+                        } else {
+                          this.drawCard(1);
+                          this.updateUI();
+                          const newValid = this.getValidMoves(this.players[1]);
+                          if (newValid.length > 0) {
+                            setTimeout(() => this.botMove(), 1000);
+                          } else {
+                            this.nextTurn();
+                          }
+                        }
+                      },
+                      checkWin() {
+                        if (this.players[0].length === 0) {
+                          this.endGame("player");
+                          return true;
+                        } else if (this.players[1].length === 0) {
+                          this.endGame("opponent");
+                          return true;
+                        }
+                        return false;
+                      },
+                      endGame(winner) {
+                        let message = "";
+                        if (this.mode === "bot") {
+                          message = winner === "player" ? "🎉 فزت! 🎉" : "😢 خسرت! 😢";
+                        } else {
+                          message = winner === "player" ? "🎉 فاز اللاعب 1! 🎉" : "🎉 فاز اللاعب 2! 🎉";
+                        }
+                        const overlay = document.getElementById("endGameOverlay");
+                        const endMessageDiv = overlay.querySelector(".end-message");
+                        endMessageDiv.textContent = message;
+                        overlay.classList.add("active");
+                      },
+                      animatePlusTwo(callback) {
+                        const opponentCardsDiv = document.getElementById("opponent-cards");
+                        opponentCardsDiv.classList.add("animate-draw");
+                        setTimeout(() => {
+                          opponentCardsDiv.classList.remove("animate-draw");
+                          callback();
+                        }, 1500);
+                      },
+                      animateSkip(callback) {
+                        const discardElem = document.getElementById("discard-pile");
+                        discardElem.classList.add("animate-skip");
+                        setTimeout(() => {
+                          discardElem.classList.remove("animate-skip");
+                          callback();
+                        }, 1500);
+                      },
+                      animateReverse(callback) {
+                        const discardElem = document.getElementById("discard-pile");
+                        discardElem.classList.add("animate-reverse");
+                        setTimeout(() => {
+                          discardElem.classList.remove("animate-reverse");
+                          callback();
+                        }, 1500);
+                      },
+                      animateWild(callback) {
+                        const discardElem = document.getElementById("discard-pile");
+                        discardElem.classList.add("animate-wild");
+                        setTimeout(() => {
+                          discardElem.classList.remove("animate-wild");
+                          callback();
+                        }, 1500);
+                      },
+                      animateDraw4(callback) {
+                        const discardElem = document.getElementById("discard-pile");
+                        discardElem.classList.add("animate-draw4");
+                        setTimeout(() => {
+                          discardElem.classList.remove("animate-draw4");
+                          callback();
+                        }, 1500);
+                      }
+                    };
+                    
+                    document.addEventListener("DOMContentLoaded", () => { UNOGame.init(); });
+                  <\/script>
+                </body>
+                </html>
+            `);
+            iframeDoc.close();
+        }
+        
+        // حفظ الملف الشخصي
+        function saveProfile() {
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            
+            // حفظ البيانات
+            if (currentUser) {
+                currentUser.username = username;
+                currentUser.email = email;
+                currentUser.phone = phone;
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            }
+            
+            // حفظ الصورة إذا تم تحميلها
+            const avatarPreview = document.getElementById('avatar-preview');
+            if (avatarPreview.style.backgroundImage) {
+                localStorage.setItem('profile_avatar', avatarPreview.style.backgroundImage);
+            }
+            
+            // العودة لصفحة الملف الشخصي
+            showPage('profile-page');
+            
+            // إظهار رسالة نجاح
+            showAlert('تم حفظ التغييرات بنجاح!');
+        }
+        
+        // بدء التطبيق عند تحميل الصفحة
+        window.addEventListener('load', initApp);
+    </script>
+</body>
+</html>
